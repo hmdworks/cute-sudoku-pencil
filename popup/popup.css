@@ -1,5 +1,5 @@
-
-:root {
+/* CUTE THEMES */
+:root { /* pink default */
     --popup-bg: #fbf5f7;
     --theme-btn-bg: #f6cad7;
     --theme-btn-selected-bg: #fff0f5;
@@ -32,6 +32,40 @@
     --accent-color: #4388d5;
 }
 
+/* CLASSIC THEMES */
+:root[data-theme="coffee"] {
+    --popup-bg: #fbfbf9;
+    --theme-btn-bg: #ddc8b4;
+    --theme-btn-selected-bg: rgb(240, 234, 222);
+    --theme-btn-border: #bfa382;
+    --border-color: #e8ded0;
+    --text-color: rgb(51, 25, 8);
+    --muted-color: rgb(132, 74, 36);
+    --accent-color: #795B45;
+}
+
+:root[data-theme="orange"] {
+    --popup-bg: #fbfaf5;
+    --theme-btn-bg: #e8c5a5;
+    --theme-btn-selected-bg: rgb(239, 225, 208);
+    --theme-btn-border: #deaf7b;
+    --border-color: #ead9c5;
+    --text-color: rgb(73, 32, 5);
+    --muted-color: rgb(164, 99, 55);
+    --accent-color: #8e451c;
+}
+
+:root[data-theme="deep-blue"] {
+    --popup-bg: #f0f3f7;
+    --theme-btn-bg: #73a9ea;
+    --theme-btn-selected-bg: rgb(189, 205, 226);
+    --theme-btn-border: #5395e5;
+    --border-color: #cad7e9;
+    --text-color: rgb(12, 33, 78);
+    --muted-color: rgb(94, 128, 179);
+    --accent-color: #052142;
+}
+
 body {
     width: 400px;
     padding: 18px;
@@ -55,7 +89,7 @@ p {
 }
 
 .themes {
-    margin-top: 20px;
+    margin-top: 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -98,6 +132,57 @@ p {
 .pink { background: #e99ab8; }
 .green { background: #83bd91; }
 .blue { background: #83aee8; }
+.coffee { background: #795B45; }
+.orange { background: #DE9E59; }
+.deep-blue { background: #3068B2; }
+
+.mode-selector {
+    display: flex;
+    margin: 5px;
+    position: relative;
+    padding: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: #f9f9f7;
+    isolation: isolate;
+}
+
+.mode-option {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 9px 14px;
+    border-radius: 999px;
+    color: #81786f;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    z-index: 1;
+}
+
+.mode-option.active {
+    color: var(--text-color);
+    font-weight: 700;
+}
+
+.mode-selector::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    transition: transform 0.25s ease;
+}
+
+.mode-selector.classic::before {
+    transform: translateX(100%);
+}
 
 .settings-layout {
     display: grid;

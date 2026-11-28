@@ -6,29 +6,57 @@
     <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-    <h2>Cute Sudoku Pencil ♡</h2>
+    <h2>cute Sudoku pencil ✎⊹˚₊</h2>
 
     <div class="settings-layout">
 
         <div class="themes-section">
-            <p>Choose your theme!</p>
+            <p>choose your mode...</p>
+            <div class="mode-selector classic">
+                <button class="mode-option active" data-mode="cute">
+                    cute
+                </button>
+                <button class="mode-option" data-mode="classic">
+                    classic
+                </button>
+            </div>
+            <p>& choose your theme!</p>
 
-            <div class="themes">
+            <div class="themes" data-theme-group="cute">
                 <button data-theme="pink">
                     <span class="swatch pink"></span>
-                    Pink
+                    candyfloss
                     <span class="check">✓</span>
                 </button>
 
                 <button data-theme="green">
                     <span class="swatch green"></span>
-                    Green
+                    mint
                     <span class="check">✓</span>
                 </button>
 
                 <button data-theme="blue">
                     <span class="swatch blue"></span>
-                    Blue
+                    sky
+                    <span class="check">✓</span>
+                </button>
+            </div>
+            <div class="themes hidden" data-theme-group="classic">
+                <button data-theme="coffee">
+                    <span class="swatch coffee"></span>
+                    caffè
+                    <span class="check">✓</span>
+                </button>
+
+                <button data-theme="orange">
+                    <span class="swatch orange"></span>
+                    apricot
+                    <span class="check">✓</span>
+                </button>
+
+                <button data-theme="deep-blue">
+                    <span class="swatch deep-blue"></span>
+                    ocean
                     <span class="check">✓</span>
                 </button>
             </div>

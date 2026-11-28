@@ -1,7 +1,14 @@
 
 //// LOAD THEME ////
 function applyTheme(theme) {
-    const allowedThemes = ["pink", "green", "blue"];
+    const allowedThemes = [
+        "pink",
+        "green",
+        "blue",
+        "coffee",
+        "orange",
+        "deep-blue",
+    ];
 
     if (!allowedThemes.includes(theme)) {
         theme = "pink";

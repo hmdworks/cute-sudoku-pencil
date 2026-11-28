@@ -5,6 +5,7 @@
     --csp-highlighted: rgb(247, 215, 220);
     --csp-number: #530e2d;
     --csp-confirmed: #d25c93;
+    --csp-confirmed-selected: #c34c84;
     --csp-button: #fbacce;
     --csp-button-hover: #ea7ba8;
     --csp-load-bg: rgba(255, 175, 208, 0.97);
@@ -12,11 +13,12 @@
 }
 
 html[data-cute-sudoku-theme="green"] {
-    --csp-candidate: #39965d;
-    --csp-selected: rgba(167, 221, 179, 0.97);
+    --csp-candidate: #308a53;
+    --csp-selected: rgba(163, 216, 175, 0.97);
     --csp-highlighted: rgb(215, 240, 219);
     --csp-number: rgb(35, 65, 45);
     --csp-confirmed: rgb(92, 151, 107);
+    --csp-confirmed-selected: rgb(73, 137, 89);
     --csp-button: #9bcdaa;
     --csp-button-hover: #6eaf83;
     --csp-load-bg: rgba(167, 221, 179, 0.97);
@@ -24,14 +26,54 @@ html[data-cute-sudoku-theme="green"] {
 }
 
 html[data-cute-sudoku-theme="blue"] {
-    --csp-candidate: #4388d5;
-    --csp-selected: rgba(160, 193, 236, 0.97);
-    --csp-highlighted: rgb(215, 230, 250);
-    --csp-number: rgb(35, 48, 75);
-    --csp-confirmed: rgb(91, 128, 184);
+    --csp-candidate: #2d75c8;
+    --csp-selected: rgba(157, 185, 222, 0.97);
+    --csp-highlighted: rgb(225, 235, 249);
+    --csp-number: rgb(34, 48, 79);
+    --csp-confirmed: rgb(131, 163, 210);
+    --csp-confirmed-selected: rgb(91, 128, 184);
     --csp-button: #a6c7f0;
     --csp-button-hover: #78a9e5;
     --csp-load-bg: rgba(160, 193, 236, 0.97);
+    --csp-bg: #f5f8fc;
+}
+
+html[data-cute-sudoku-theme="coffee"] {
+    --csp-candidate: #1d0c02;
+    --csp-selected: rgba(162, 120, 76, 0.761);
+    --csp-highlighted: rgb(240, 234, 222);
+    --csp-number: rgb(67, 31, 7);
+    --csp-confirmed: rgb(152, 90, 48);
+    --csp-confirmed-selected: rgb(216, 179, 154);
+    --csp-button: #ddc8b4;
+    --csp-button-hover: #bfa382;
+    --csp-load-bg: rgba(232, 222, 207, 0.97);
+    --csp-bg: #fbfbf9;
+}
+
+html[data-cute-sudoku-theme="orange"] {
+    --csp-candidate: #8e451c;
+    --csp-selected: rgb(222, 158, 89);
+    --csp-highlighted: rgb(239, 225, 208);
+    --csp-number: rgb(73, 32, 5);
+    --csp-confirmed: rgb(164, 99, 55);
+    --csp-confirmed-selected: rgb(242, 210, 189);
+    --csp-button: #e8c5a5;
+    --csp-button-hover: #deaf7b;
+    --csp-load-bg: rgba(239, 195, 127, 0.97);
+    --csp-bg: #fbfaf5;
+}
+
+html[data-cute-sudoku-theme="deep-blue"] {
+    --csp-candidate: #052142;
+    --csp-selected: rgba(87, 138, 203, 0.97);
+    --csp-highlighted: rgb(189, 205, 226);
+    --csp-number: rgb(12, 33, 78);
+    --csp-confirmed: rgb(94, 128, 179);
+    --csp-confirmed-selected: rgb(188, 213, 249);
+    --csp-button: #73a9ea;
+    --csp-button-hover: #5395e5;
+    --csp-load-bg: rgba(48, 104, 178, 0.97);
     --csp-bg: #f5f8fc;
 }
 
@@ -63,6 +105,11 @@ svg.su-cell__value path.su-number {
 
 .su-cell.confirmed svg.su-cell__value.su-stretch path.su-number {
     fill: var(--csp-confirmed) !important;
+}
+
+.su-cell.confirmed.selected svg.su-cell__value.su-stretch path.su-number,
+.su-cell.confirmed.highlightedSameNumber svg.su-cell__value.su-stretch path.su-number {
+    fill: var(--csp-confirmed-selected) !important;
 }
 
 #cute-candidate-btn,

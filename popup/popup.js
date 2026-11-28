@@ -1,9 +1,28 @@
 
 //// THEMES ////
-const buttons = document.querySelectorAll("[data-theme]");
 
-function updateSelectedButton(theme) {
-    buttons.forEach(button => {
+const themeButtons = document.querySelectorAll("[data-theme]");
+const modeButtons = document.querySelectorAll("[data-mode]");
+const themeGroups = document.querySelectorAll("[data-theme-group]");
+
+const themesByMode = {
+    cute: ["pink", "green", "blue"],
+    classic: ["coffee", "orange", "deep-blue"]
+};
+
+const defaultThemes = {
+    cute: "pink",
+    classic: "coffee"
+};
+
+let currentMode = "cute";
+let currentTheme = "pink";
+
+
+function updateSelectedTheme(theme) {
+    currentTheme = theme;
+
+    themeButtons.forEach(button => {
         button.setAttribute(
             "aria-pressed",
             button.dataset.theme === theme
@@ -13,19 +32,117 @@ function updateSelectedButton(theme) {
     document.documentElement.dataset.theme = theme;
 }
 
-chrome.storage.local.get({ theme: "pink" }, result => {
-    updateSelectedButton(result.theme);
+function updateMode(mode) {
+    currentMode = mode;
+
+    modeButtons.forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.mode === mode
+        );
+    });
+
+    document.querySelector(".mode-selector")
+        .classList.toggle("classic", mode === "classic");
+
+    themeGroups.forEach(group => {
+        group.classList.toggle(
+            "hidden",
+            group.dataset.themeGroup !== mode
+        );
+    });
+}
+
+
+modeButtons.forEach(button => {
+    button.addEventListener("click", async () => {
+        const mode = button.dataset.mode;
+
+        const savedSettings = await chrome.storage.local.get(
+            mode === "cute" ? "cuteTheme" : "classicTheme"
+        );
+
+        const theme = themesByMode[mode].includes(
+            savedSettings[mode === "cute" ? "cuteTheme" : "classicTheme"]
+        )
+            ? savedSettings[mode === "cute" ? "cuteTheme" : "classicTheme"]
+            : defaultThemes[mode];
+
+        updateMode(mode);
+        updateSelectedTheme(theme);
+
+        await chrome.storage.local.set({
+            displayMode: mode,
+            theme
+        });
+    });
 });
 
-buttons.forEach(button => {
+
+themeButtons.forEach(button => {
     button.addEventListener("click", async () => {
         const theme = button.dataset.theme;
 
-        await chrome.storage.local.set({ theme });
+        if (!themesByMode[currentMode].includes(theme)) return;
 
-        updateSelectedButton(theme);
+        updateSelectedTheme(theme);
+
+        const savedThemeKey = currentMode === "cute"
+            ? "cuteTheme"
+            : "classicTheme";
+
+        await chrome.storage.local.set({
+            theme,
+            [savedThemeKey]: theme
+        });
     });
 });
+
+
+(async function loadSettings() {
+    const settings = await chrome.storage.local.get({
+        displayMode: "cute",
+        theme: "pink",
+        cuteTheme: null,
+        classicTheme: null
+    });
+
+    const mode = themesByMode[settings.displayMode]
+        ? settings.displayMode
+        : "cute";
+
+    const cuteTheme = themesByMode.cute.includes(settings.cuteTheme)
+        ? settings.cuteTheme
+        : (
+            mode === "cute" && themesByMode.cute.includes(settings.theme)
+                ? settings.theme
+                : defaultThemes.cute
+        );
+
+    const classicTheme = themesByMode.classic.includes(settings.classicTheme)
+        ? settings.classicTheme
+        : (
+            mode === "classic" && themesByMode.classic.includes(settings.theme)
+                ? settings.theme
+                : defaultThemes.classic
+        );
+
+    const savedThemes = {
+        cuteTheme,
+        classicTheme
+    };
+
+    currentTheme = mode === "cute" ? cuteTheme : classicTheme;
+
+    updateMode(mode);
+    updateSelectedTheme(currentTheme);
+
+    await chrome.storage.local.set({
+        displayMode: mode,
+        theme: currentTheme,
+        ...savedThemes
+    });
+})();
 
 
 //// LOAD STATS ////
