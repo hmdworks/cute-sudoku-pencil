@@ -22,13 +22,18 @@
         },
         {
             "matches": ["https://www.nytimes.com/puzzles/sudoku*"],
-            "js": ["scripts/candidates.js", "scripts/page.js"],
+            "js": [
+                "scripts/candidate-logic.js",
+                "scripts/nyt-utils.js",
+                "scripts/candidate-handler.js", 
+                "scripts/page.js"
+            ],
             "run_at": "document_idle",
             "world": "MAIN"
         },
         {
             "matches": ["https://www.nytimes.com/puzzles/sudoku*"],
-            "js": ["scripts/candidates.js", "scripts/content.js"],
+            "js": ["scripts/nyt-utils.js", "scripts/content.js"],
             "run_at": "document_idle",
             "world": "ISOLATED"
         }

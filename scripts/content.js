@@ -2,31 +2,6 @@
 let currentPuzzleSolved = null;
 
 
-function findSudokuBoard() {
-    return new Promise((resolve) => {
-        const checkBoard = () => {
-            const cells = document.querySelectorAll(
-                '[role="gridcell"]'
-            );
-
-            if (cells.length === 81) {
-                observer.disconnect();
-                resolve(true);
-            }
-        };
-
-        const observer = new MutationObserver(checkBoard);
-
-        observer.observe(document.documentElement, {
-            childList: true,
-            subtree: true
-        });
-
-        checkBoard();
-    });
-}
-
-
 window.addEventListener("message", event => {
     if (
         event.source !== window ||
@@ -121,7 +96,7 @@ function sendCandidateUpdates(mode) {
         window.postMessage({
             channel: "cute-sudoku-pencil",
             direction: "request",
-            type: "pushUpdates",
+            type: "updateCandidates",
             requestId,
             payload: { mode }
         }, location.origin);
@@ -155,8 +130,6 @@ async function updateCandidateButtons() {
     let clearBtn = document.getElementById('cute-clear-candidate-btn');
 
     if (!btn) {
-        await findSudokuBoard();
-
         const buttons = [
             {
                 id: 'cute-candidate-btn',
