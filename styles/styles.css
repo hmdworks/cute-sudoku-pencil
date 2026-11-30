@@ -10,6 +10,7 @@
     --csp-button-hover: #ea7ba8;
     --csp-load-bg: rgba(255, 175, 208, 0.97);
     --csp-bg: #fbf5f7;
+    --csp-invalid-candidate: #0000ff;
 }
 
 html[data-cute-sudoku-theme="green"] {
@@ -23,6 +24,7 @@ html[data-cute-sudoku-theme="green"] {
     --csp-button-hover: #6eaf83;
     --csp-load-bg: rgba(167, 221, 179, 0.97);
     --csp-bg: #f1f7f3;
+    --csp-invalid-candidate: #ff0000;
 }
 
 html[data-cute-sudoku-theme="blue"] {
@@ -36,6 +38,7 @@ html[data-cute-sudoku-theme="blue"] {
     --csp-button-hover: #78a9e5;
     --csp-load-bg: rgba(160, 193, 236, 0.97);
     --csp-bg: #f5f8fc;
+    --csp-invalid-candidate: #ff0000;
 }
 
 html[data-cute-sudoku-theme="coffee"] {
@@ -49,6 +52,7 @@ html[data-cute-sudoku-theme="coffee"] {
     --csp-button-hover: #bfa382;
     --csp-load-bg: rgba(232, 222, 207, 0.97);
     --csp-bg: #fbfbf9;
+    --csp-invalid-candidate: #ff0000;
 }
 
 html[data-cute-sudoku-theme="orange"] {
@@ -62,6 +66,7 @@ html[data-cute-sudoku-theme="orange"] {
     --csp-button-hover: #deaf7b;
     --csp-load-bg: rgba(239, 195, 127, 0.97);
     --csp-bg: #fbfaf5;
+    --csp-invalid-candidate: #0000ff;
 }
 
 html[data-cute-sudoku-theme="deep-blue"] {
@@ -75,6 +80,7 @@ html[data-cute-sudoku-theme="deep-blue"] {
     --csp-button-hover: #5395e5;
     --csp-load-bg: rgba(48, 104, 178, 0.97);
     --csp-bg: #f5f8fc;
+    --csp-invalid-candidate: #ff0000;
 }
 
 svg.su-candidate-button path.su-number,
@@ -82,6 +88,10 @@ svg.su-candidate-button path.su-number,
 .su-candidate-button:focus path.su-number,
 [class*="candidate"] path {
 fill: var(--csp-candidate) !important;
+}
+
+svg.su-candidate.csp-invalid-candidate path.su-number {
+    fill: var(--csp-invalid-candidate) !important;
 }
 
 [aria-selected="true"],
@@ -113,7 +123,9 @@ svg.su-cell__value path.su-number {
 }
 
 #cute-candidate-btn,
-#cute-clear-candidate-btn {
+#cute-clear-candidate-btn, 
+#cute-check-candidate-btn,
+#cute-remove-candidate-btn {
     margin-top: 8px;
     padding: 8px 16px;
     background-color: var(--csp-button);
@@ -132,12 +144,16 @@ svg.su-cell__value path.su-number {
 }
 
 #cute-candidate-btn:hover,
-#cute-clear-candidate-btn:hover {
+#cute-clear-candidate-btn:hover, 
+#cute-check-candidate-btn:hover,
+#cute-remove-candidate-btn:hover {
     background-color: var(--csp-button-hover);
 }
 
 #cute-candidate-btn.csp-hidden,
-#cute-clear-candidate-btn.csp-hidden {
+#cute-clear-candidate-btn.csp-hidden,
+#cute-check-candidate-btn.csp-hidden,
+#cute-remove-candidate-btn.csp-hidden {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;

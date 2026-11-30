@@ -22,7 +22,7 @@
         },
         {
             "matches": ["https://www.nytimes.com/puzzles/sudoku*"],
-            "js": ["scripts/page.js"],
+            "js": ["scripts/candidates.js", "scripts/page.js"],
             "run_at": "document_idle",
             "world": "MAIN"
         },

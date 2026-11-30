@@ -1,5 +1,4 @@
 
-//// FIND BOARD ////
 function findSudokuBoard() {
     return new Promise((resolve) => {
         const checkBoard = () => {
@@ -25,7 +24,6 @@ function findSudokuBoard() {
 }
 
 
-//// NYT STORE ////
 let nytStore = null;
 
 async function getNYTStore() {
@@ -58,8 +56,175 @@ async function getNYTStore() {
 }
 
 
-//// CELEBRATION SOUND ////
-(() => {
+async function getGrid() {
+    const store = await getNYTStore();
+    const state = store.getState();
+    const difficulty = state.game.activeKey;
+
+    const cells = state.game.byKey[difficulty].cells;
+
+    return Object.values(cells)
+        .sort((a, b) => a.id - b.id)
+        .map(cell => cell.value ?? 0);
+}
+
+
+async function getValidCandidatesForGrid() {
+    const grid = await getGrid();
+
+    const candidates = [];
+
+    for (let cellId = 0; cellId < 81; cellId++) {
+
+        if (!isEmpty(grid, cellId)) {
+            candidates.push([]);
+            continue;
+        }
+
+        candidates.push(getCandidates(grid, cellId));
+    }
+
+    return candidates;
+}
+
+
+async function getManualCandidates() {
+    const store = await getNYTStore();
+    const state = store.getState();
+    const difficulty = state.game.activeKey;
+
+    return state.game.byKey[difficulty].manualCandidates;
+}
+
+
+async function findInvalidCandidates() {
+    const manualCandidates = await getManualCandidates();
+    const validCandidates = await getValidCandidatesForGrid();
+
+    const invalidCandidates = [];
+    
+    for (const [cellId, candidates] of Object.entries(manualCandidates)) {
+
+        const invalid = Object.entries(candidates)
+        .filter(([digit, selected]) => {
+            const isValid = validCandidates[Number(cellId)].includes(Number(digit));
+
+            return selected && !isValid;
+        })
+        .map(([digit]) => Number(digit));
+
+        if (invalid.length > 0) {
+            invalidCandidates.push({
+                cellId: Number(cellId),
+                candidates: invalid
+            });
+        }
+    }
+
+    return invalidCandidates;
+}
+
+
+async function getCandidateUpdates(mode) {
+    const updates = [];
+
+    if (mode === "remove") {
+        const invalidCandidates = await findInvalidCandidates();
+
+        return invalidCandidates.map(({ cellId, candidates }) => ({
+            cellId,
+            candidates: candidates.map(digit => ({
+                digit,
+                selected: false
+            }))
+        }));
+    }
+
+    const grid = await getGrid();
+
+    for (let cellId = 0; cellId < 81; cellId++) {
+        if (!isEmpty(grid, cellId)) continue;
+
+        const validCandidates = getCandidates(grid, cellId);
+        const candidates = [];
+
+        for (let digit = 1; digit <= 9; digit++) {
+            candidates.push({
+                digit,
+                selected: mode === "generate"
+                    && validCandidates.includes(digit)
+            });
+        }
+
+        updates.push({
+            cellId,
+            candidates
+        });
+    }
+
+    return updates;
+}
+
+
+function clearInvalidCandidateHighlights() {
+    document.querySelectorAll('.csp-invalid-candidate')
+        .forEach(candidate => {
+            candidate.classList.remove('csp-invalid-candidate');
+        });
+}
+
+
+async function highlightInvalidCandidates() {
+    const invalidCandidates = await findInvalidCandidates();
+
+    clearInvalidCandidateHighlights();
+
+    const cells = [
+        ...document.querySelectorAll('[role="gridcell"][data-cell]')
+    ];
+
+    const candidateElements = [
+        ...document.querySelectorAll(
+            'svg.su-candidate[data-candidate]'
+        )
+    ];
+
+    for (const { cellId, candidates } of invalidCandidates) {
+        const cell = cells.find(
+            element => Number(element.dataset.cell) === cellId
+        );
+
+        if (!cell) continue;
+
+        const cellRect = cell.getBoundingClientRect();
+
+        for (const digit of candidates) {
+            for (const candidate of candidateElements) {
+                if (Number(candidate.dataset.candidate) !== digit) {
+                    continue;
+                }
+
+                const candidateRect = candidate.getBoundingClientRect();
+
+                const centerX = candidateRect.left + candidateRect.width / 2;
+                const centerY = candidateRect.top + candidateRect.height / 2;
+
+                const isInsideCell =
+                    centerX >= cellRect.left &&
+                    centerX <= cellRect.right &&
+                    centerY >= cellRect.top &&
+                    centerY <= cellRect.bottom;
+
+                if (isInsideCell) {
+                    candidate.classList.add('csp-invalid-candidate');
+                }
+            }
+        }
+    }
+}
+
+
+(function playCelebrationSound() {
     const originalPlay = HTMLMediaElement.prototype.play;
 
     let celebrationSound = null;
@@ -97,8 +262,7 @@ async function getNYTStore() {
 })();
 
 
-//// COMPLETION DETECTOR ////
-(async () => {
+(async function detectCompletedPuzzle() {
     const store = await getNYTStore();
 
     const revealedPuzzles = new Set();
@@ -149,13 +313,9 @@ async function getNYTStore() {
         if (!previousSolved && isSolved) {
             setTimeout(() => {
                 const finalState = store.getState();
-
                 const finalPuzzle = finalState.game.byKey[difficulty];
-
                 const puzzleInfo = finalState.puzzles.byKey[difficulty];
-
                 const puzzleId = puzzleInfo.puzzle_id;
-
                 const revealed = revealedPuzzles.has(puzzleId);
 
                 const record = {
@@ -183,8 +343,7 @@ async function getNYTStore() {
 })();
 
 
-//// UPDATE CANDIDATES ////
-(() => {
+(async function updateCandidates() {
     const CHANNEL = "cute-sudoku-pencil";
  
     let cachedWebpackRequire = null;
@@ -224,7 +383,7 @@ async function getNYTStore() {
         return cachedWebpackRequire;
     }
 
-    async function updateCandidates(updates) {
+    async function pushUpdates(mode) {
         const store = await getNYTStore();
         const webpackRequire = getWebpackRequire();
 
@@ -249,6 +408,14 @@ async function getNYTStore() {
         if (puzzle.autoCandidateMode) {
             throw new Error("Please disable Auto Candidate Mode first.");
         }
+
+        if (mode === "check") {
+            return await highlightInvalidCandidates();
+        }
+
+        clearInvalidCandidateHighlights();
+
+        const updates = await getCandidateUpdates(mode);
 
         for (const update of updates) {
             const { cellId, candidates } = update;
@@ -335,13 +502,19 @@ async function getNYTStore() {
             !message ||
             message.channel !== CHANNEL ||
             message.direction !== "request" ||
-            message.type !== "updateCandidates"
+            message.type !== "pushUpdates"
         ) {
             return;
         }
 
         try {
-            const result = await updateCandidates(message.payload.updates);
+            const mode = message.payload?.mode;
+
+            if (!["generate", "clear", "check", "remove"].includes(mode)) {
+                throw new Error("Unknown candidate update mode.");
+            }
+
+            const result = await pushUpdates(message.payload.mode);
 
             window.postMessage({
                 channel: CHANNEL,

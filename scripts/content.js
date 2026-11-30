@@ -1,6 +1,30 @@
 
 let currentPuzzleSolved = null;
-let boardReady = false;
+
+
+function findSudokuBoard() {
+    return new Promise((resolve) => {
+        const checkBoard = () => {
+            const cells = document.querySelectorAll(
+                '[role="gridcell"]'
+            );
+
+            if (cells.length === 81) {
+                observer.disconnect();
+                resolve(true);
+            }
+        };
+
+        const observer = new MutationObserver(checkBoard);
+
+        observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true
+        });
+
+        checkBoard();
+    });
+}
 
 
 window.addEventListener("message", event => {
@@ -56,75 +80,7 @@ window.addEventListener("message", event => {
 });
 
 
-function findSudokuBoard() {
-    return new Promise((resolve) => {
-        const checkBoard = () => {
-            const cells = document.querySelectorAll(
-                '[role="gridcell"]'
-            );
-
-            if (cells.length === 81) {
-                observer.disconnect();
-                resolve(true);
-            }
-        };
-
-        const observer = new MutationObserver(checkBoard);
-
-        observer.observe(document.documentElement, {
-            childList: true,
-            subtree: true
-        });
-
-        checkBoard();
-    });
-}
-
-
-async function readGrid() {
-    const boardFound = await findSudokuBoard();
-
-    if (!boardFound) {
-        console.log("Could not find grid...");
-        return;
-    }
-
-    const cells = [...document.querySelectorAll(
-        '[role="gridcell"]'
-    )];
-    
-    cells.sort((a, b) =>
-        Number(a.dataset.cell) - Number(b.dataset.cell)
-    );
-
-    const grid = [];
-
-    for (let row = 0; row < 9; row++) {
-        const currentRow = [];
-
-        for (let col = 0; col < 9; col++) {
-            const index = row * 9 + col;
-            const cell = cells[index];
-
-            const number = cell.querySelector(
-                ".su-cell__value[data-number]"
-            );
-
-            const value = number
-                ? Number(number.dataset.number)
-                : 0;
-
-            currentRow.push(value);
-        }
-
-        grid.push(currentRow);
-    }
-
-    return grid;
-}
-
-
-function sendCandidateUpdates(updates) {
+function sendCandidateUpdates(mode) {
     return new Promise((resolve, reject) => {
         const requestId = crypto.randomUUID();
 
@@ -165,119 +121,95 @@ function sendCandidateUpdates(updates) {
         window.postMessage({
             channel: "cute-sudoku-pencil",
             direction: "request",
-            type: "updateCandidates",
+            type: "pushUpdates",
             requestId,
-            payload: { updates }
+            payload: { mode }
         }, location.origin);
     });
 }
 
 
-async function updateCandidates(mode) {
-    const grid = await readGrid();
-    if (!grid) return;
-
-    const updates = [];
-
-    for (let cellId = 0; cellId < 81; cellId++) {
-        const row = Math.floor(cellId / 9);
-        const col = cellId % 9;
-
-        if (!isEmpty(grid, row, col)) continue;
-
-        const validCandidates = getCandidates(grid, row, col);
-
-        const candidates = [];
-
-        for (let digit = 1; digit <= 9; digit++) {
-            candidates.push({
-                digit,
-                selected: mode === "generate"
-                    && validCandidates.includes(digit)
-            });
-        }
-
-        updates.push({
-            cellId,
-            candidates
-        });
-    }
-
-    await sendCandidateUpdates(updates);
-}
-
 async function generateCandidates() {
-    await updateCandidates('generate');
+    await sendCandidateUpdates('generate');
 }
 
 async function clearAllCandidates() {
-    await updateCandidates('clear');
+    await sendCandidateUpdates('clear');
+}
+
+async function checkInvalidCandidates() {
+    await sendCandidateUpdates('check');
+}
+
+async function removeInvalidCandidates() {
+    await sendCandidateUpdates('remove');
 }
 
 
-function injectAutoButtons() {
-    if (document.getElementById('cute-candidate-btn')) return;
+async function updateCandidateButtons() {
+    if (currentPuzzleSolved === null) return;
 
-    const btn = document.createElement('button');
-    btn.id = 'cute-candidate-btn';
-    btn.textContent = '✨ Generate and fill candidates';
-    btn.style.marginTop = '25px';
-    btn.style.marginLeft = '0px';
-    btn.onclick = generateCandidates;
+    let btn = document.getElementById('cute-candidate-btn');
+    let checkBtn = document.getElementById('cute-check-candidate-btn');
+    let removeBtn = document.getElementById('cute-remove-candidate-btn');
+    let clearBtn = document.getElementById('cute-clear-candidate-btn');
 
-    const clearBtn = document.createElement('button');
-    clearBtn.id = 'cute-clear-candidate-btn';
-    clearBtn.textContent = '🫧 Clear all candidates';
-    clearBtn.style.marginTop = '12px';
-    clearBtn.style.marginLeft = '0px';
-    clearBtn.onclick = clearAllCandidates;
+    if (!btn) {
+        await findSudokuBoard();
 
-    const autoCandidateCheckbox = [...document.querySelectorAll('label')]
-        .find(el => el.textContent.includes('Auto Candidate Mode'));
+        const buttons = [
+            {
+                id: 'cute-candidate-btn',
+                text: '✨ Generate and fill candidates',
+                action: generateCandidates,
+                margin: '25px'
+            },
+            {
+                id: 'cute-check-candidate-btn',
+                text: '❌ Check invalid candidates',
+                action: checkInvalidCandidates,
+                margin: '12px'
+            },
+            {
+                id: 'cute-remove-candidate-btn',
+                text: '🧹 Remove invalid candidates',
+                action: removeInvalidCandidates,
+                margin: '12px'
+            },
+            {
+                id: 'cute-clear-candidate-btn',
+                text: '🫧 Clear all candidates',
+                action: clearAllCandidates,
+                margin: '12px'
+            }
+        ];
 
-    if (autoCandidateCheckbox?.parentElement) {
-        autoCandidateCheckbox.parentElement.append(btn, clearBtn);
-    } else {
-        const board = document.querySelector('[role="gridcell"]')?.parentElement;
-        (board || document.body).append(btn, clearBtn);
-    }
+        const elements = buttons.map(({ id, text, action, margin }) => {
+            const button = document.createElement('button');
 
-    if (currentPuzzleSolved) {
-        btn.classList.add('csp-hidden');
-        clearBtn.classList.add('csp-hidden');
-    }
-}
+            button.id = id;
+            button.textContent = text;
+            button.style.marginTop = margin;
+            button.style.marginLeft = '0px';
+            button.onclick = action;
 
+            return button;
+        });
 
-function updateCandidateButtons() {
-    if (!boardReady || currentPuzzleSolved === null) return;
+        const autoCandidateCheckbox = [...document.querySelectorAll('label')]
+            .find(el => el.textContent.includes('Auto Candidate Mode'));
 
-    const btn = document.getElementById('cute-candidate-btn');
-    const clearBtn = document.getElementById('cute-clear-candidate-btn');
-
-    if (!btn || !clearBtn) {
-        if (!currentPuzzleSolved) {
-            injectAutoButtons();
+        if (autoCandidateCheckbox?.parentElement) {
+            autoCandidateCheckbox.parentElement.append(...elements);
+        } else {
+            const board = document.querySelector('[role="gridcell"]')?.parentElement;
+            (board || document.body).append(...elements);
         }
-        return;
+
+        [btn, checkBtn, removeBtn, clearBtn] = elements;
     }
 
-    btn.classList.toggle('csp-hidden', currentPuzzleSolved);
-    clearBtn.classList.toggle('csp-hidden', currentPuzzleSolved);
+    [btn, checkBtn, removeBtn, clearBtn].forEach(button => {
+        button.classList.toggle('csp-hidden', currentPuzzleSolved);
+    });
 }
-
-
-async function main() {
-    const boardFound = await findSudokuBoard();
-
-    if (!boardFound) {
-        console.log("Sudoku board not found! 🥺");
-        return;
-    }
-
-    boardReady = true;
-    updateCandidateButtons();
-}
-
-
-main();

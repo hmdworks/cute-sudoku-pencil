@@ -1,17 +1,20 @@
-function isEmpty(grid, row, col) {
-    return grid[row][col] === 0
+function isEmpty(grid, cellId) {
+    return grid[cellId] === 0;
 }
 
-function getCandidates(grid, row, col) {
-    if (!isEmpty(grid, row, col)) {
+function getCandidates(grid, cellId) {
+    if (!isEmpty(grid, cellId)) {
         return [];
     }
+
+    const row = Math.floor(cellId / 9);
+    const col = cellId % 9;
 
     const used = new Set();
 
     for (let i = 0; i < 9; i++) {
-        used.add(grid[row][i]);
-        used.add(grid[i][col]);
+        used.add(grid[row * 9 + i]);
+        used.add(grid[i * 9 + col]);
     }
 
     const boxRow = Math.floor(row / 3) * 3;
@@ -19,7 +22,7 @@ function getCandidates(grid, row, col) {
 
     for (let r = boxRow; r < boxRow + 3; r++) {
         for (let c = boxCol; c < boxCol + 3; c++) {
-            used.add(grid[r][c])
+            used.add(grid[r * 9 + c]);
         }   
     }
 
