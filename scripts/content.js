@@ -15,6 +15,34 @@ window.addEventListener("message", event => {
 });
 
 
+function selectHintCell(cellId) {
+        const hintCell = document.querySelector(
+            `[role="gridcell"][data-cell="${cellId}"]`
+        )
+        hintCell.click();
+    }
+
+
+window.addEventListener("message", (event) => {
+    if (event.source !== window) return;
+    if (event.data?.source !== "cute-sudoku-pencil") return;
+    if (event.data?.type !== "hintsResult") return;
+
+    const hint = event.data.hint;
+
+    if (!hint) return;
+
+    selectHintCell(hint.cellId);
+});
+
+function requestHints() {
+    window.postMessage({
+        source: "cute-sudoku-pencil",
+        type: "getHints"
+    }, window.location.origin);
+}
+
+
 const celebrationSoundUrl = chrome.runtime.getURL("sounds/yay.mp3");
 
 window.postMessage({
@@ -128,6 +156,7 @@ async function updateCandidateButtons() {
     let checkBtn = document.getElementById('cute-check-candidate-btn');
     let removeBtn = document.getElementById('cute-remove-candidate-btn');
     let clearBtn = document.getElementById('cute-clear-candidate-btn');
+    let hintBtn = document.getElementById('cute-hint-btn');
 
     if (!btn) {
         const buttons = [
@@ -154,6 +183,12 @@ async function updateCandidateButtons() {
                 text: '🫧 Clear all candidates',
                 action: clearAllCandidates,
                 margin: '12px'
+            },
+            {
+                id: 'cute-hint-btn',
+                text: '💭 Get hint',
+                action: requestHints,
+                margin: '25px'
             }
         ];
 
@@ -179,10 +214,10 @@ async function updateCandidateButtons() {
             (board || document.body).append(...elements);
         }
 
-        [btn, checkBtn, removeBtn, clearBtn] = elements;
+        [btn, checkBtn, removeBtn, clearBtn, hintBtn] = elements;
     }
 
-    [btn, checkBtn, removeBtn, clearBtn].forEach(button => {
+    [btn, checkBtn, removeBtn, clearBtn, hintBtn].forEach(button => {
         button.classList.toggle('csp-hidden', currentPuzzleSolved);
     });
 }

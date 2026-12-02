@@ -1,4 +1,19 @@
 
+window.addEventListener("message", async (event) => {
+    if (event.source !== window) return;
+    if (event.data?.source !== "cute-sudoku-pencil") return;
+    if (event.data?.type !== "getHints") return;
+
+    const hint = await getHint();
+
+    window.postMessage({
+        source: "cute-sudoku-pencil",
+        type: "hintsResult",
+        hint,
+    }, window.location.origin);
+});
+
+
 (function playCelebrationSound() {
     const originalPlay = HTMLMediaElement.prototype.play;
 
