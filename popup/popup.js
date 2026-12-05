@@ -7,12 +7,14 @@ const themeGroups = document.querySelectorAll("[data-theme-group]");
 
 const themesByMode = {
     cute: ["pink", "green", "blue"],
-    classic: ["coffee", "orange", "deep-blue"]
+    classic: ["coffee", "orange", "deep-blue"],
+    clean: ["seaglass"]
 };
 
 const defaultThemes = {
     cute: "pink",
-    classic: "coffee"
+    classic: "coffee",
+    clean: "seaglass"
 };
 
 let currentMode = "cute";
@@ -42,8 +44,12 @@ function updateMode(mode) {
         );
     });
 
-    document.querySelector(".mode-selector")
-        .classList.toggle("classic", mode === "classic");
+    const selector = document.querySelector(".mode-selector");
+
+    if (selector) {
+        selector.classList.remove("cute", "classic", "clean");
+        selector.classList.add(mode);
+    }
 
     themeGroups.forEach(group => {
         group.classList.toggle(
@@ -58,14 +64,17 @@ modeButtons.forEach(button => {
     button.addEventListener("click", async () => {
         const mode = button.dataset.mode;
 
+        const savedThemeKey = mode + "Theme";
+
         const savedSettings = await chrome.storage.local.get(
-            mode === "cute" ? "cuteTheme" : "classicTheme"
+            savedThemeKey
         );
 
         const theme = themesByMode[mode].includes(
-            savedSettings[mode === "cute" ? "cuteTheme" : "classicTheme"]
+
+            savedSettings[savedThemeKey]
         )
-            ? savedSettings[mode === "cute" ? "cuteTheme" : "classicTheme"]
+            ? savedSettings[savedThemeKey]
             : defaultThemes[mode];
 
         updateMode(mode);
@@ -73,7 +82,8 @@ modeButtons.forEach(button => {
 
         await chrome.storage.local.set({
             displayMode: mode,
-            theme
+            theme,
+            [savedThemeKey]: theme
         });
     });
 });
@@ -87,9 +97,7 @@ themeButtons.forEach(button => {
 
         updateSelectedTheme(theme);
 
-        const savedThemeKey = currentMode === "cute"
-            ? "cuteTheme"
-            : "classicTheme";
+        const savedThemeKey = currentMode + "Theme";
 
         await chrome.storage.local.set({
             theme,
@@ -104,7 +112,8 @@ themeButtons.forEach(button => {
         displayMode: "cute",
         theme: "pink",
         cuteTheme: null,
-        classicTheme: null
+        classicTheme: null,
+        cleanTheme: null
     });
 
     const mode = themesByMode[settings.displayMode]
@@ -127,12 +136,19 @@ themeButtons.forEach(button => {
                 : defaultThemes.classic
         );
 
+    const cleanTheme = "seaglass";
+
     const savedThemes = {
         cuteTheme,
-        classicTheme
+        classicTheme,
+        cleanTheme
     };
 
-    currentTheme = mode === "cute" ? cuteTheme : classicTheme;
+    currentTheme = mode === "cute"
+        ? cuteTheme
+        : mode === "classic"
+            ? classicTheme
+            : cleanTheme;
 
     updateMode(mode);
     updateSelectedTheme(currentTheme);

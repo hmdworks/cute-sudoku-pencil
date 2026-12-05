@@ -1,5 +1,5 @@
 
-:root { /* default theme */
+:root { /* default theme: pink */
     --csp-candidate: #ef4089;
     --csp-selected: rgba(255, 175, 208, 0.97);
     --csp-highlighted: rgb(247, 215, 220);
@@ -83,6 +83,20 @@ html[data-cute-sudoku-theme="deep-blue"] {
     --csp-invalid-candidate: #ff0000;
 }
 
+html[data-cute-sudoku-theme="seaglass"] {
+    --csp-candidate: #81110f;
+    --csp-selected: rgba(172, 210, 205, 0.97);
+    --csp-highlighted: rgb(248, 248, 227);
+    --csp-number: rgb(18, 42, 93);
+    --csp-confirmed: rgba(51, 121, 112, 0.974);
+    --csp-confirmed-selected: rgba(51, 121, 112, 0.974);
+    --csp-button: rgba(175, 215, 211, 0.97);
+    --csp-button-hover: rgba(153, 212, 204, 0.97);
+    --csp-load-bg: rgba(221, 240, 238, 0.97);
+    --csp-bg: #ffffff;
+    --csp-invalid-candidate: #0000ff;
+}
+
 svg.su-candidate-button path.su-number,
 .su-candidate-button:hover path.su-number,
 .su-candidate-button:focus path.su-number,
@@ -155,7 +169,7 @@ svg.su-cell__value path.su-number {
 #cute-candidate-btn.csp-hidden,
 #cute-clear-candidate-btn.csp-hidden,
 #cute-check-candidate-btn.csp-hidden,
-#cute-remove-candidate-btn.csp-hidden
+#cute-remove-candidate-btn.csp-hidden,
 #cute-hint-btn.csp-hidden {
     opacity: 0;
     visibility: hidden;

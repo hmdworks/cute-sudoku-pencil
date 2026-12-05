@@ -8,6 +8,7 @@ function applyTheme(theme) {
         "coffee",
         "orange",
         "deep-blue",
+        "seaglass"
     ];
 
     if (!allowedThemes.includes(theme)) {
