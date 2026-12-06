@@ -66,16 +66,27 @@
     --accent-color: #052142;
 }
 
-/* CLEAN THEME */
+/* CLEAN THEMES */
 :root[data-theme="seaglass"] {
-    --popup-bg: #f6fbfb;
+    --popup-bg: #f7fafa;
     --theme-btn-bg: #ffffff;
-    --theme-btn-selected-bg: rgb(255, 255, 255);
+    --theme-btn-selected-bg: #ffffff;
     --theme-btn-border: #116676;
-    --border-color: #cad7e9;
+    --border-color: #a4d2d6;
     --text-color: rgb(5, 45, 50);
-    --muted-color: rgb(101, 172, 194);
-    --accent-color: #074454;
+    --muted-color: rgb(88, 155, 171);
+    --accent-color: #094e5f;
+}
+
+:root[data-theme="mono"] {
+    --popup-bg: #fbfafa;
+    --theme-btn-bg: #ffffff;
+    --theme-btn-selected-bg: #ffffff;
+    --theme-btn-border: #6e6e6e;
+    --border-color: #c3c3c3;
+    --text-color: rgb(40, 40, 40);
+    --muted-color: rgb(116, 116, 116);
+    --accent-color: #3b3b3b;
 }
 
 body {
@@ -147,7 +158,8 @@ p {
 .coffee { background: #795B45; }
 .orange { background: #DE9E59; }
 .deep-blue { background: #3068B2; }
-.seaglass { background: #a4e8e2; }
+.seaglass { background: #81c0ba; }
+.mono { background: #ababab; }
 
 .mode-selector {
     display: flex;

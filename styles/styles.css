@@ -97,6 +97,33 @@ html[data-cute-sudoku-theme="seaglass"] {
     --csp-invalid-candidate: #0000ff;
 }
 
+html[data-cute-sudoku-theme="mono"] {
+    --csp-candidate: #000000;
+    --csp-selected: rgba(255, 255, 255);
+    --csp-highlighted: rgb(237, 237, 237);
+    --csp-number: rgb(0, 0, 0);
+    --csp-confirmed: rgb(114, 114, 114);
+    --csp-confirmed-selected: rgb(167, 167, 167);
+    --csp-button: rgb(202, 201, 201);
+    --csp-button-hover: rgb(176, 176, 176);
+    --csp-load-bg: rgb(231, 231, 231);
+    --csp-bg: #ffffff;
+    --csp-invalid-candidate: #ff0000;
+}
+
+html[data-cute-sudoku-theme="mono"] :is(
+[aria-selected="true"],
+.su-cell[aria-selected="true"],
+.su-cell.highlightedSameNumber) {
+    border: 3px solid black !important;
+    background-color: #ffffff !important;
+}
+
+html[data-cute-sudoku-theme="mono"] :is(
+.su-cell.prefilled:not(.highlighted):not(.highlightedSameNumber)) {
+    background-color: #d3d3d3 !important;
+}
+
 svg.su-candidate-button path.su-number,
 .su-candidate-button:hover path.su-number,
 .su-candidate-button:focus path.su-number,

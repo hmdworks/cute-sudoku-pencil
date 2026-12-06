@@ -8,12 +8,12 @@ const themeGroups = document.querySelectorAll("[data-theme-group]");
 const themesByMode = {
     cute: ["pink", "green", "blue"],
     classic: ["coffee", "orange", "deep-blue"],
-    clean: ["seaglass"]
+    clean: ["seaglass", "mono"]
 };
 
 const defaultThemes = {
     cute: "pink",
-    classic: "coffee",
+    classic: "orange",
     clean: "seaglass"
 };
 
@@ -136,7 +136,13 @@ themeButtons.forEach(button => {
                 : defaultThemes.classic
         );
 
-    const cleanTheme = "seaglass";
+    const cleanTheme = themesByMode.clean.includes(settings.cleanTheme)
+    ? settings.cleanTheme
+    : (
+        mode === "clean" && themesByMode.clean.includes(settings.theme)
+            ? settings.theme
+            : defaultThemes.clean
+    );
 
     const savedThemes = {
         cuteTheme,
