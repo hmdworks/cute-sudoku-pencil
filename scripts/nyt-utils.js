@@ -1,4 +1,7 @@
 
+const CHANNEL = "cute-sudoku-pencil";
+
+
 function findSudokuBoard() {
     return new Promise((resolve) => {
         const checkBoard = () => {
@@ -66,44 +69,4 @@ async function getGrid() {
     return Object.values(cells)
         .sort((a, b) => a.id - b.id)
         .map(cell => cell.value ?? 0);
-}
-
-
-const CHANNEL = "cute-sudoku-pencil";
-
-let cachedWebpackRequire = null;
-let nextProbeChunkId = 900000000;
-
-function getWebpackRequire() {
-    if (cachedWebpackRequire) {
-        return cachedWebpackRequire;
-    }
-
-    const chunkArray = window.webpackChunk_xwords_phoenix;
-
-    if (!chunkArray || typeof chunkArray.push !== "function") {
-        throw new Error("NYT Webpack chunk array not found.");
-    }
-
-    let webpackRequire;
-
-    const probeId = ++nextProbeChunkId;
-
-    chunkArray.push([
-        [probeId],
-        {},
-        (requireFunction) => {
-            webpackRequire = requireFunction;
-        }
-    ]);
-
-    if (typeof webpackRequire !== "function") {
-        throw new Error(
-            "Webpack callback did not run. The chunk runtime may have changed."
-        );
-    }
-
-    cachedWebpackRequire = webpackRequire;
-
-    return cachedWebpackRequire;
 }

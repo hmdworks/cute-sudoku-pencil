@@ -154,23 +154,20 @@ async function highlightInvalidCandidates() {
 }
 
 
+function dispatchGameAction(store, actionName, payload) {
+    return store.dispatch({
+        type: `game/${actionName}`,
+        payload
+    });
+}
+
+
 async function updateCandidates(mode) {
     if (mode === "check") {
         return await highlightInvalidCandidates();
     }
 
     const store = await getNYTStore();
-    const webpackRequire = getWebpackRequire();
-
-    const slice = webpackRequire(4755).ZP;
-    const actions = slice.actions;
-
-    if (
-        !actions.pushToHistory ||
-        !actions.restoreCellState
-    ) {
-        throw new Error("Required NYT Redux actions were not found.");
-    }
 
     let puzzle = store.getState().game.byKey[
         store.getState().game.activeKey
@@ -245,16 +242,16 @@ async function updateCandidates(mode) {
             }
         };
 
-        store.dispatch(actions.pushToHistory(snapshot));
+        dispatchGameAction(store, "pushToHistory", snapshot);
 
-        store.dispatch(actions.restoreCellState({
+        dispatchGameAction(store, "restoreCellState", {
             type: "cell",
             value: {
                 cell,
                 manualCandidates: nextManual,
                 autoCandidates: oldAuto
             }
-        }));
+        });
     }
 }
 
