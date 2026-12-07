@@ -1,4 +1,12 @@
 
+async function getHint() {
+    const candidates = await getValidCandidatesForGrid();
+    const manualCandidates = await getManualCandidates();
+
+    return buildHint(candidates, manualCandidates);
+}
+
+
 window.addEventListener("message", async (event) => {
     if (event.source !== window) return;
     if (event.data?.source !== "cute-sudoku-pencil") return;

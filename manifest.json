@@ -27,8 +27,12 @@
                 "scripts/nyt-utils.js",
                 "scripts/candidate-handler.js",
                 "scripts/hints/units.js",
+                "scripts/hints/candidate-helpers.js",
+                "scripts/hints/deduction-helpers.js",
                 "scripts/hints/techniques/naked-singles.js",
                 "scripts/hints/techniques/hidden-singles.js",
+                "scripts/hints/techniques/naked-pairs.js",
+                "scripts/hints/techniques/hidden-pairs.js",
                 "scripts/hints/hint-engine.js",
                 "scripts/page.js"
             ],
@@ -37,7 +41,7 @@
         },
         {
             "matches": ["https://www.nytimes.com/puzzles/sudoku*"],
-            "js": ["scripts/nyt-utils.js", "scripts/hints/hint-engine.js", "scripts/content.js"],
+            "js": ["scripts/units-iso.js", "scripts/content.js"],
             "run_at": "document_idle",
             "world": "ISOLATED"
         }

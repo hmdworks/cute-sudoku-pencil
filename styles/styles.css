@@ -167,7 +167,8 @@ svg.su-cell__value path.su-number {
 #cute-clear-candidate-btn, 
 #cute-check-candidate-btn,
 #cute-remove-candidate-btn,
-#cute-hint-btn {
+#cute-hint-btn,
+#cute-clear-hint-btn {
     margin-top: 8px;
     padding: 8px 16px;
     background-color: var(--csp-button);
@@ -189,7 +190,8 @@ svg.su-cell__value path.su-number {
 #cute-clear-candidate-btn:hover, 
 #cute-check-candidate-btn:hover,
 #cute-remove-candidate-btn:hover,
-#cute-hint-btn:hover {
+#cute-hint-btn:hover,
+#cute-clear-hint-btn:hover {
     background-color: var(--csp-button-hover);
 }
 
@@ -197,7 +199,8 @@ svg.su-cell__value path.su-number {
 #cute-clear-candidate-btn.csp-hidden,
 #cute-check-candidate-btn.csp-hidden,
 #cute-remove-candidate-btn.csp-hidden,
-#cute-hint-btn.csp-hidden {
+#cute-hint-btn.csp-hidden,
+#cute-clear-hint-btn.csp-hidden {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -215,4 +218,9 @@ svg.su-cell__value path.su-number {
 .index-module_adInterstitial__s7MRP,
 .index-module_adInterstitialSkipButton__ibEpm {
     background-color: var(--csp-load-bg) !important;
+}
+
+.su-cell[data-csp-hint-dim=true] {
+    opacity: 0.6 !important;
+    transition: opacity 100ms ease !important;
 }

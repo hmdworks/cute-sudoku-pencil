@@ -16,6 +16,8 @@ window.addEventListener("message", event => {
 
 
 function selectHintCell(cellId) {
+    clearHintHighlight();
+
         const hintCell = document.querySelector(
             `[role="gridcell"][data-cell="${cellId}"]`
         )
@@ -23,17 +25,58 @@ function selectHintCell(cellId) {
     }
 
 
+function highlightHintUnit(cellIds) {
+    clearHintHighlight();
+
+    const relevantCells = new Set(cellIds);
+
+    document.querySelectorAll('[role="gridcell"]').forEach(cell => {
+        const cellId = Number(cell.dataset.cell);
+
+        if (!relevantCells.has(cellId)) {
+            cell.setAttribute("data-csp-hint-dim", true);
+        }
+    });
+}
+
+
+function clearHintHighlight() {
+    document.querySelectorAll("[data-csp-hint-dim]")
+        .forEach(cell => cell.removeAttribute("data-csp-hint-dim"));
+}
+
+
 window.addEventListener("message", (event) => {
     if (event.source !== window) return;
     if (event.data?.source !== "cute-sudoku-pencil") return;
     if (event.data?.type !== "hintsResult") return;
 
-    const hint = event.data.hint;
+    const hint = event.data?.hint;
 
     if (!hint) return;
 
-    selectHintCell(hint.cellId);
+    if (hint.technique === "nakedSingle") {
+        selectHintCell(hint.cellId);
+        return
+    }
+
+    const hintUnit = hint.units[0];
+
+    let hintUnitCells = null;
+
+    if (hintUnit.type === "row") {
+        hintUnitCells = getRowCells(hintUnit.index);
+    } else if (hintUnit.type === "column") {
+        hintUnitCells = getColumnCells(hintUnit.index);
+    } else if (hintUnit.type === "box") {
+        hintUnitCells = getBoxCells(hintUnit.index);
+    }
+
+    if (hintUnitCells) {
+        highlightHintUnit(hintUnitCells);
+    }
 });
+
 
 function requestHints() {
     window.postMessage({
@@ -157,6 +200,7 @@ async function updateCandidateButtons() {
     let removeBtn = document.getElementById('cute-remove-candidate-btn');
     let clearBtn = document.getElementById('cute-clear-candidate-btn');
     let hintBtn = document.getElementById('cute-hint-btn');
+    let clearHintbtn = document.getElementById('cute-clear-hint-btn');
 
     if (!btn) {
         const buttons = [
@@ -189,6 +233,12 @@ async function updateCandidateButtons() {
                 text: '💭 Get hint',
                 action: requestHints,
                 margin: '25px'
+            },
+            {
+                id: 'cute-clear-hint-btn',
+                text: '🧼 Clear hint',
+                action: clearHintHighlight,
+                margin: '25px'
             }
         ];
 
@@ -214,10 +264,10 @@ async function updateCandidateButtons() {
             (board || document.body).append(...elements);
         }
 
-        [btn, checkBtn, removeBtn, clearBtn, hintBtn] = elements;
+        [btn, checkBtn, removeBtn, clearBtn, hintBtn, clearHintbtn] = elements;
     }
 
-    [btn, checkBtn, removeBtn, clearBtn, hintBtn].forEach(button => {
+    [btn, checkBtn, removeBtn, clearBtn, hintBtn, clearHintbtn].forEach(button => {
         button.classList.toggle('csp-hidden', currentPuzzleSolved);
     });
 }
