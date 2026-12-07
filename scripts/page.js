@@ -63,10 +63,6 @@ window.addEventListener("message", async (event) => {
 (async function detectCompletedPuzzle() {
     const store = await getNYTStore();
 
-    const revealedPuzzles = new Set();
-
-    const originalDispatch = store.dispatch;
-
     function sendPuzzleStatus(solved) {
         window.postMessage({
             source: "cute-sudoku-pencil",
@@ -74,21 +70,6 @@ window.addEventListener("message", async (event) => {
             solved,
         }, location.origin);
     }
-
-    store.dispatch = function (action) {
-        if (action.type === "game/revealPuzzle") {
-            const state = store.getState();
-            const difficulty = state.game.activeKey;
-            const puzzleInfo = state.puzzles.byKey[difficulty];
-
-            if (puzzleInfo) {
-                const puzzleId = puzzleInfo.puzzle_id;
-                revealedPuzzles.add(puzzleId);
-            }
-        }
-
-        return originalDispatch.call(this, action);
-    };
 
     const initialState = store.getState();
     const difficulty = initialState.game.activeKey;
@@ -109,12 +90,13 @@ window.addEventListener("message", async (event) => {
         }
 
         if (!previousSolved && isSolved) {
+            const revealed = current.completedByReveal === true;
+
             setTimeout(() => {
                 const finalState = store.getState();
                 const finalPuzzle = finalState.game.byKey[difficulty];
                 const puzzleInfo = finalState.puzzles.byKey[difficulty];
                 const puzzleId = puzzleInfo.puzzle_id;
-                const revealed = revealedPuzzles.has(puzzleId);
 
                 const record = {
                     date: finalPuzzle.id,
@@ -132,8 +114,6 @@ window.addEventListener("message", async (event) => {
                 }, location.origin);
 
             }, 200);
-
-            sendPuzzleStatus(true);
         };
         
         previousSolved = isSolved;
