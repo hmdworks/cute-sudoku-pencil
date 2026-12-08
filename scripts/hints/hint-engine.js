@@ -4,8 +4,11 @@ function buildHint(candidates, manualCandidates) {
 
     deductions.push(...findNakedSingles(candidates));
     deductions.push(...findHiddenSingles(candidates));
-    deductions.push(...findNakedPairs(candidates));
-    deductions.push(...findHiddenPairs(candidates));
+
+    for (const size of [2,3,4]) {
+        deductions.push(...findNakedTuples(candidates, size));
+        deductions.push(...findHiddenTuples(candidates, size));
+    }
 
     const annotatedDeductions = annotateManualCandidateState(
         deductions,
