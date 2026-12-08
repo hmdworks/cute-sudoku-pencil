@@ -10,8 +10,7 @@ function addOrMergeDeduction(deductions, key, deduction) {
     for (const unit of deduction.units) {
         if (!existing.units.some(
             existingUnit =>
-                existingUnit.type === unit.type &&
-                existingUnit.index === unit.index
+                existingUnit.id === unit.id
         )) {
             existing.units.push(unit);
         }

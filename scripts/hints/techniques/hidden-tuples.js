@@ -43,8 +43,10 @@ function getHiddenTuplesForUnit(unit, candidates, size) {
             eliminations,
             units: [
                 {
+                    id: unit.id,
                     type: unit.type,
-                    index: unit.index
+                    index: unit.index,
+                    cells: unit.cells
                 }
             ]
         });

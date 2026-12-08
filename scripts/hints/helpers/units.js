@@ -38,18 +38,21 @@ function getSudokuUnits() {
 
     for (let i = 0; i < 9; i++) {
         units.push({
+            id: i,
             type: "row",
             index: i,
             cells: getRowCells(i)
         });
 
         units.push({
+            id: i + 9,
             type: "column",
             index: i,
             cells: getColumnCells(i)
         });
 
         units.push({
+            id: i + 18,
             type: "box",
             index: i,
             cells: getBoxCells(i)

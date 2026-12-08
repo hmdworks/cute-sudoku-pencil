@@ -13,8 +13,10 @@ function getHiddenSinglesForUnit(unit, candidates) {
                 digit,
                 units: [
                     {
+                        id: unit.id,
                         type: unit.type,
-                        index: unit.index
+                        index: unit.index,
+                        cells: unit.cells
                     }
                 ]
             });

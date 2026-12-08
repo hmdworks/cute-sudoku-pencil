@@ -57,24 +57,19 @@ window.addEventListener("message", (event) => {
 
     if (hint.technique === "nakedSingle") {
         selectHintCell(hint.cellId);
-        return
+        return;
     }
 
-    const hintUnit = hint.units[0];
-
-    let hintUnitCells = null;
-
-    if (hintUnit.type === "row") {
-        hintUnitCells = getRowCells(hintUnit.index);
-    } else if (hintUnit.type === "column") {
-        hintUnitCells = getColumnCells(hintUnit.index);
-    } else if (hintUnit.type === "box") {
-        hintUnitCells = getBoxCells(hintUnit.index);
+    if (hint.action === "place") {
+        highlightHintUnit(hint.units[0].cells);
+        return;
     }
 
-    if (hintUnitCells) {
-        highlightHintUnit(hintUnitCells);
-    }
+    const highlightedCells = [
+        ...new Set(hint.units.flatMap(unit => unit.cells))
+    ];
+
+    highlightHintUnit(highlightedCells);
 });
 
 

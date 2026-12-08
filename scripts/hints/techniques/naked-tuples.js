@@ -38,8 +38,10 @@ function getNakedTuplesForUnit(unit, candidates, size) {
             eliminations,
             units: [
                 { 
-                    type: unit.type, 
-                    index: unit.index 
+                    id: unit.id,
+                    type: unit.type,
+                    index: unit.index,
+                    cells: unit.cells
                 }
             ]
         });

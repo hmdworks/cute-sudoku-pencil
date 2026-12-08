@@ -42,7 +42,7 @@
         },
         {
             "matches": ["https://www.nytimes.com/puzzles/sudoku*"],
-            "js": ["scripts/units-iso.js", "scripts/content.js"],
+            "js": ["scripts/content.js"],
             "run_at": "document_idle",
             "world": "ISOLATED"
         }
