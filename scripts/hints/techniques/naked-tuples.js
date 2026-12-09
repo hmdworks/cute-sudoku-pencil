@@ -36,6 +36,12 @@ function getNakedTuplesForUnit(unit, candidates, size) {
             candidates: [...tupleDigits].sort((a, b) => a - b),
             cellIds,
             eliminations,
+            tupleCandidatesByCell: Object.fromEntries(
+                cellIds.map(cellId => [
+                    cellId,
+                    [...candidates[cellId]]
+                ])
+            ),
             units: [
                 { 
                     id: unit.id,

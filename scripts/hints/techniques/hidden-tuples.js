@@ -41,6 +41,12 @@ function getHiddenTuplesForUnit(unit, candidates, size) {
             candidates: [...tupleDigits],
             cellIds,
             eliminations,
+            tupleCandidatesByCell: Object.fromEntries(
+                cellIds.map(cellId => [
+                    cellId,
+                    candidates[cellId].filter(digit => tupleDigits.has(digit))
+                ])
+            ),
             units: [
                 {
                     id: unit.id,

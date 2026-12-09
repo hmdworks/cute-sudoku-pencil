@@ -1,14 +1,6 @@
 
 function buildHint(candidates, manualCandidates) {
-    const deductions = [];
-
-    deductions.push(...findNakedSingles(candidates));
-    deductions.push(...findHiddenSingles(candidates));
-
-    for (const size of [2,3,4]) {
-        deductions.push(...findNakedTuples(candidates, size));
-        deductions.push(...findHiddenTuples(candidates, size));
-    }
+    const deductions = findDeductions(candidates);
 
     const annotatedDeductions = annotateManualCandidateState(
         deductions,
@@ -19,6 +11,21 @@ function buildHint(candidates, manualCandidates) {
 }
 
 
+function findDeductions(candidates) {
+    const deductions = [];
+
+    deductions.push(...findNakedSingles(candidates));
+    deductions.push(...findHiddenSingles(candidates));
+
+    for (const size of [2, 3, 4]) {
+        deductions.push(...findNakedTuples(candidates, size));
+        deductions.push(...findHiddenTuples(candidates, size));
+    }
+
+    return deductions;
+}
+
+
 function selectNextHint(deductions) {
     const placement = deductions.find(
         deduction => deduction.action === "place"
@@ -26,17 +33,25 @@ function selectNextHint(deductions) {
 
     if (placement) return placement;
 
-    const visibleElimination = deductions.find(
+    const eliminations = deductions.filter(
+        deduction => deduction.action === "eliminate"
+    );
+
+    const visibleTuple = eliminations.find(
         deduction =>
-            deduction.action === "eliminate" &&
-            deduction.visibleEliminations?.length > 0
+            deduction.tupleCandidatesVisible === true &&
+            deduction.visibleEliminations.length > 0
+    );
+
+    if (visibleTuple) return visibleTuple;
+
+    const visibleElimination = eliminations.find(
+        deduction => deduction.visibleEliminations.length > 0
     );
 
     if (visibleElimination) return visibleElimination;
 
-    return deductions.find(
-        deduction => deduction.action === "eliminate"
-    ) ?? null;
+    return eliminations[0] ?? null;
 }
 
 
@@ -50,23 +65,46 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             return deduction;
         }
 
-        const visibleEliminations = hasManualData
-            ? deduction.eliminations.filter(({ cellId, digit }) =>
-                isManualCandidateOn(manualCandidates, cellId, digit)
+        if (!hasManualData) {
+            return {
+                ...deduction,
+                tupleCandidatesVisible: null,
+                visibleEliminations: [],
+                manualCandidateStatus: "unavailable"
+            };
+        }
+
+        const tupleCandidatesVisible = deduction.tupleCandidatesByCell
+            ? Object.entries(deduction.tupleCandidatesByCell).every(
+                ([cellId, digits]) =>
+                    digits.every(digit =>
+                        isManualCandidateOn(
+                            manualCandidates,
+                            Number(cellId),
+                            digit
+                        )
+                    )
             )
-            : [];
+            : null;
+
+        const visibleEliminations = deduction.eliminations.filter(
+            ({ cellId, digit }) =>
+                isManualCandidateOn(manualCandidates, cellId, digit)
+        );
+
+        const manualCandidateStatus =
+            visibleEliminations.length === 0
+                ? "none-visible"
+                : visibleEliminations.length === deduction.eliminations.length
+                    ? "all-visible"
+                    : "some-visible";
 
         return {
             ...deduction,
+            tupleCandidatesVisible,
             visibleEliminations,
-
-            manualCandidateStatus: !hasManualData
-                ? "unavailable"
-                : visibleEliminations.length === 0
-                    ? "none-visible"
-                    : visibleEliminations.length === deduction.eliminations.length
-                        ? "all-visible"
-                        : "some-visible"
+            manualCandidateStatus
         };
     });
 }
+
