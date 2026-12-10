@@ -1,4 +1,16 @@
 
+const TECHNIQUE_CODES = {
+    nakedSingle: "nS",
+    hiddenSingle: "hS",
+    nakedPair: "nP",
+    hiddenPair: "hP",
+    nakedTriple: "nT",
+    hiddenTriple: "hT",
+    nakedQuad: "nQ",
+    hiddenQuad: "hQ"
+};
+
+
 function addOrMergeDeduction(deductions, key, deduction) {
     if (!deductions.has(key)) {
         deductions.set(key, deduction);
@@ -25,4 +37,19 @@ function addOrMergeDeduction(deductions, key, deduction) {
             existing.eliminations.push(elimination);
         }
     }
+}
+
+
+function getDeductionId(deduction) {
+    const technique = TECHNIQUE_CODES[deduction.technique]
+        ?? deduction.technique;
+
+    if (deduction.action === "place") {
+        return `${technique}:${deduction.digit}:${deduction.cellId}`;
+    }
+
+    const digits = [...deduction.candidates].sort((a, b) => a - b);
+    const cellIds = [...deduction.cellIds].sort((a, b) => a - b);
+
+    return `${technique}:${digits.join(",")}:${cellIds.join(",")}`;
 }

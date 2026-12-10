@@ -22,7 +22,10 @@ function findDeductions(candidates) {
         deductions.push(...findHiddenTuples(candidates, size));
     }
 
-    return deductions;
+    return deductions.map(deduction => ({
+        ...deduction,
+        id: getDeductionId(deduction)
+    }));
 }
 
 
@@ -40,13 +43,13 @@ function selectNextHint(deductions) {
     const visibleTuple = eliminations.find(
         deduction =>
             deduction.tupleCandidatesVisible === true &&
-            deduction.visibleEliminations.length > 0
+            deduction.visibleEliminations.items.length > 0
     );
 
     if (visibleTuple) return visibleTuple;
 
     const visibleElimination = eliminations.find(
-        deduction => deduction.visibleEliminations.length > 0
+        deduction => deduction.visibleEliminations.items.length > 0
     );
 
     if (visibleElimination) return visibleElimination;
@@ -69,8 +72,10 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             return {
                 ...deduction,
                 tupleCandidatesVisible: null,
-                visibleEliminations: [],
-                manualCandidateStatus: "unavailable"
+                visibleEliminations: {
+                    items: [],
+                    status: "unavailable"
+                }
             };
         }
 
@@ -87,13 +92,15 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             )
             : null;
 
-        const visibleEliminations = deduction.eliminations.filter(
-            ({ cellId, digit }) =>
+        const visibleEliminations = hasManualData
+            ? deduction.eliminations.filter(({ cellId, digit }) =>
                 isManualCandidateOn(manualCandidates, cellId, digit)
-        );
+            )
+            : [];
 
-        const manualCandidateStatus =
-            visibleEliminations.length === 0
+        const status = !hasManualData
+            ? "unavailable"
+            : visibleEliminations.length === 0
                 ? "none-visible"
                 : visibleEliminations.length === deduction.eliminations.length
                     ? "all-visible"
@@ -102,9 +109,10 @@ function annotateManualCandidateState(deductions, manualCandidates) {
         return {
             ...deduction,
             tupleCandidatesVisible,
-            visibleEliminations,
-            manualCandidateStatus
+            visibleEliminations: {
+                items: visibleEliminations,
+                status
+            }
         };
     });
 }
-
