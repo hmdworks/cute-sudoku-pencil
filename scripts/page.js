@@ -1,9 +1,18 @@
 
 async function getHint() {
-    const candidates = await getValidCandidatesForGrid();
+    const validCandidates = await getValidCandidatesForGrid();
     const manualCandidates = await getManualCandidates();
 
-    return buildHint(candidates, manualCandidates);
+    const workingCandidates = buildWorkingCandidates(
+        validCandidates,
+        manualCandidates
+    );
+
+    const hint = buildHint(workingCandidates, manualCandidates);
+
+    recordShownDeduction(hint);
+
+    return hint;
 }
 
 

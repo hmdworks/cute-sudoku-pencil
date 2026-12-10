@@ -35,6 +35,7 @@
                 "scripts/hints/techniques/naked-tuples.js",
                 "scripts/hints/techniques/hidden-tuples.js",
                 "scripts/hints/hint-engine.js",
+                "scripts/hints/candidate-state.js",
                 "scripts/page.js"
             ],
             "run_at": "document_idle",
