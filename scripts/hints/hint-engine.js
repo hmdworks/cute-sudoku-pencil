@@ -18,6 +18,10 @@ function findDeductions(candidates) {
     deductions.push(...findHiddenSingles(candidates));
 
     for (const size of [2, 3, 4]) {
+        if (size == 3) {
+            deductions.push(...findPointingTuples(candidates));
+        }
+
         deductions.push(...findNakedTuples(candidates, size));
         deductions.push(...findHiddenTuples(candidates, size));
     }
@@ -40,8 +44,14 @@ function selectNextHint(deductions) {
         deduction => deduction.action === "eliminate"
     );
 
+    const priorityTupleTechniques = [
+        "nakedPair",
+        "hiddenPair",
+    ];
+
     const visibleTuple = eliminations.find(
         deduction =>
+            priorityTupleTechniques.includes(deduction.technique) &&
             deduction.tupleCandidatesVisible === true &&
             deduction.visibleEliminations.items.length > 0
     );
@@ -68,10 +78,16 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             return deduction;
         }
 
+        const hasTupleCandidates = Boolean(
+            deduction.tupleCandidatesByCell
+        );
+
         if (!hasManualData) {
             return {
                 ...deduction,
-                tupleCandidatesVisible: null,
+                ...(hasTupleCandidates && {
+                    tupleCandidatesVisible: null
+                }),
                 visibleEliminations: {
                     items: [],
                     status: "unavailable"
@@ -79,36 +95,38 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             };
         }
 
-        const tupleCandidatesVisible = deduction.tupleCandidatesByCell
-            ? Object.entries(deduction.tupleCandidatesByCell).every(
-                ([cellId, digits]) =>
-                    digits.every(digit =>
-                        isManualCandidateOn(
-                            manualCandidates,
-                            Number(cellId),
-                            digit
-                        )
+        let tupleCandidatesVisible = null;
+
+        if (hasTupleCandidates) {
+            tupleCandidatesVisible = Object.entries(
+                deduction.tupleCandidatesByCell
+            ).every(([cellId, digits]) =>
+                digits.every(digit =>
+                    isManualCandidateOn(
+                        manualCandidates,
+                        Number(cellId),
+                        digit
                     )
-            )
-            : null;
+                )
+            );
+        }
 
-        const visibleEliminations = hasManualData
-            ? deduction.eliminations.filter(({ cellId, digit }) =>
+        const visibleEliminations = deduction.eliminations.filter(
+            ({ cellId, digit }) =>
                 isManualCandidateOn(manualCandidates, cellId, digit)
-            )
-            : [];
+        );
 
-        const status = !hasManualData
-            ? "unavailable"
-            : visibleEliminations.length === 0
-                ? "none-visible"
-                : visibleEliminations.length === deduction.eliminations.length
-                    ? "all-visible"
-                    : "some-visible";
+        const status = visibleEliminations.length === 0
+            ? "none-visible"
+            : visibleEliminations.length === deduction.eliminations.length
+                ? "all-visible"
+                : "some-visible";
 
         return {
             ...deduction,
-            tupleCandidatesVisible,
+            ...(hasTupleCandidates && {
+                tupleCandidatesVisible
+            }),
             visibleEliminations: {
                 items: visibleEliminations,
                 status

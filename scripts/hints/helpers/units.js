@@ -33,30 +33,34 @@ function getBoxCells(boxNumber) {
 }
 
 
-function getSudokuUnits() {
+function getSudokuUnits(box = true, col = true, row = true) {
     const units = [];
 
     for (let i = 0; i < 9; i++) {
-        units.push({
-            id: i,
-            type: "row",
-            index: i,
-            cells: getRowCells(i)
-        });
-
-        units.push({
-            id: i + 9,
-            type: "column",
-            index: i,
-            cells: getColumnCells(i)
-        });
-
-        units.push({
-            id: i + 18,
-            type: "box",
-            index: i,
-            cells: getBoxCells(i)
-        });
+        if (row) {
+            units.push({
+                id: i,
+                type: "row",
+                index: i,
+                cells: getRowCells(i)
+            });
+        }
+        if (col) {
+            units.push({
+                id: i + 9,
+                type: "column",
+                index: i,
+                cells: getColumnCells(i)
+            });
+        }
+        if (box) {
+            units.push({
+                id: i + 18,
+                type: "box",
+                index: i,
+                cells: getBoxCells(i)
+            });
+        }
     }
 
     return units;

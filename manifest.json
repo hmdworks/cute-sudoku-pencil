@@ -34,6 +34,7 @@
                 "scripts/hints/techniques/hidden-singles.js",
                 "scripts/hints/techniques/naked-tuples.js",
                 "scripts/hints/techniques/hidden-tuples.js",
+                "scripts/hints/techniques/pointing.js",
                 "scripts/hints/hint-engine.js",
                 "scripts/hints/candidate-state.js",
                 "scripts/page.js"
