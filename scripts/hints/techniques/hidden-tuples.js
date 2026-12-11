@@ -17,10 +17,14 @@ function getHiddenTuplesForUnit(unit, candidates, size) {
 
         if (tupleCells.size !== size) continue;
 
+        if (containsSmallerHiddenTuple(digitGroup, seen)) continue;
+
         const cellIds = [...tupleCells]
             .sort((a, b) => a - b);
 
         const tupleDigits = new Set(digitGroup);
+
+        if (containsSmallerNakedTuple(cellIds, candidates, tupleDigits)) continue;
 
         const eliminations = [];
         

@@ -17,6 +17,8 @@ function getNakedTuplesForUnit(unit, candidates, size) {
 
         if (tupleDigits.size !== size) continue;
 
+        if (containsSmallerNakedTuple(cellIds, candidates, tupleDigits)) continue;
+
         const tupleCells = new Set(cellIds);
 
         const eliminations = unit.cells.flatMap(cellId =>

@@ -30,6 +30,7 @@
                 "scripts/hints/helpers/candidates.js",
                 "scripts/hints/helpers/deductions.js",
                 "scripts/hints/helpers/combinations.js",
+                "scripts/hints/helpers/tuples.js",
                 "scripts/hints/techniques/naked-singles.js",
                 "scripts/hints/techniques/hidden-singles.js",
                 "scripts/hints/techniques/naked-tuples.js",
