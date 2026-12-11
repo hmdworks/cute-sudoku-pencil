@@ -78,15 +78,23 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             return deduction;
         }
 
-        const hasTupleCandidates = Boolean(
+        const isTupleDeduction = Boolean(
             deduction.tupleCandidatesByCell
         );
+
+        const isPointingDeduction = [
+            "pointingPair",
+            "pointingTriple"
+        ].includes(deduction.technique);
 
         if (!hasManualData) {
             return {
                 ...deduction,
-                ...(hasTupleCandidates && {
+                ...(isTupleDeduction && {
                     tupleCandidatesVisible: null
+                }),
+                ...(isPointingDeduction && {
+                    pointingCandidatesVisible: null
                 }),
                 visibleEliminations: {
                     items: [],
@@ -95,21 +103,28 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             };
         }
 
-        let tupleCandidatesVisible = null;
-
-        if (hasTupleCandidates) {
-            tupleCandidatesVisible = Object.entries(
-                deduction.tupleCandidatesByCell
-            ).every(([cellId, digits]) =>
-                digits.every(digit =>
-                    isManualCandidateOn(
-                        manualCandidates,
-                        Number(cellId),
-                        digit
+        const tupleCandidatesVisible = isTupleDeduction
+            ? Object.entries(deduction.tupleCandidatesByCell).every(
+                ([cellId, digits]) =>
+                    digits.every(digit =>
+                        isManualCandidateOn(
+                            manualCandidates,
+                            Number(cellId),
+                            digit
+                        )
                     )
+            )
+            : null;
+
+        const pointingCandidatesVisible = isPointingDeduction
+            ? deduction.cellIds.every(cellId =>
+                isManualCandidateOn(
+                    manualCandidates,
+                    cellId,
+                    deduction.digit
                 )
-            );
-        }
+            )
+            : null;
 
         const visibleEliminations = deduction.eliminations.filter(
             ({ cellId, digit }) =>
@@ -124,8 +139,11 @@ function annotateManualCandidateState(deductions, manualCandidates) {
 
         return {
             ...deduction,
-            ...(hasTupleCandidates && {
+            ...(isTupleDeduction && {
                 tupleCandidatesVisible
+            }),
+            ...(isPointingDeduction && {
+                pointingCandidatesVisible
             }),
             visibleEliminations: {
                 items: visibleEliminations,

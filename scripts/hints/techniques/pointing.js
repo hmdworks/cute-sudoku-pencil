@@ -45,7 +45,11 @@ function findPointingTuples(candidates) {
                     digit,
                     candidates: [digit],
                     cellIds,
-                    eliminations
+                    eliminations,
+                    units: [
+                        boxUnit,
+                        {id: row, type: "row", index: row, cells: rowCells}
+                    ]
                 });
             }
 
@@ -71,7 +75,11 @@ function findPointingTuples(candidates) {
                     digit,
                     candidates: [digit],
                     cellIds,
-                    eliminations
+                    eliminations,
+                    units: [
+                        boxUnit,
+                        {id: col + 9, type: "column", index: col, cells: colCells}
+                    ]
                 });                
             }
         }

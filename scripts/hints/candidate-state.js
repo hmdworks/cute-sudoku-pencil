@@ -27,7 +27,15 @@ function buildWorkingCandidates(validCandidates, manualCandidates) {
 
         if (deduction.action !== "eliminate") continue;
 
-        if (deduction.tupleCandidatesVisible !== true) continue;
+        if (
+            deduction.tupleCandidatesByCell &&
+            deduction.tupleCandidatesVisible !== true
+        ) continue;
+
+        if (
+            ["pointingPair", "pointingTriple"].includes(deduction.technique) &&
+            deduction.pointingCandidatesVisible !== true
+        ) continue;
 
         if (deduction.visibleEliminations.status !== "none-visible") continue;
 
@@ -45,8 +53,6 @@ function recordShownDeduction(deduction) {
     if (!deduction) return;
 
     if (deduction.action !== "eliminate") return;
-
-    if (!deduction.tupleCandidatesByCell) return;
 
     if (shownDeductionIds.includes(deduction.id)) return;
 
