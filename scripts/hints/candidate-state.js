@@ -1,5 +1,5 @@
 
-let shownDeductionIds = [];
+let shownDeductionIds = new Set();
 
 
 function buildWorkingCandidates(validCandidates, manualCandidates) {
@@ -50,13 +50,15 @@ function buildWorkingCandidates(validCandidates, manualCandidates) {
 
 
 function recordShownDeduction(deduction) {
-    if (!deduction) return;
+    if (!deduction) return false;
 
-    if (deduction.action !== "eliminate") return;
+    if (deduction.action !== "eliminate") return false;
 
-    if (shownDeductionIds.includes(deduction.id)) return;
+    if (shownDeductionIds.has(deduction.id)) return false;
 
-    shownDeductionIds.push(deduction.id);
+    shownDeductionIds.add(deduction.id);
+
+    return true;
 }
 
 

@@ -1,5 +1,83 @@
 
+async function getActivePuzzleId() {
+    const state = (await getNYTStore()).getState();
+    const difficulty = state.game.activeKey;
+
+    return state.puzzles?.byKey?.[difficulty]?.puzzle_id;
+}
+
+
+async function initializeShownDeductions() {
+    const puzzleId = await getActivePuzzleId();
+
+    if (!Number.isInteger(puzzleId)) return;
+
+    shownDeductionIds = new Set(
+        await loadShownDeductions(puzzleId)
+    );
+}
+
+const shownDeductionsReady = initializeShownDeductions();
+
+
+document.addEventListener("click", async event => {
+    if (!event.target.matches('[data-testid="reset-puzzle"]')) return;
+
+    await shownDeductionsReady;
+
+    const puzzleId = await getActivePuzzleId();
+
+    if (!Number.isInteger(puzzleId)) return;
+
+    shownDeductionIds.clear();
+
+    window.postMessage({
+        source: "cute-sudoku-pencil",
+        type: "resetShownDeductions",
+        puzzleId
+    }, location.origin);
+});
+
+
+function saveShownDeductions(puzzleId) {
+    window.postMessage({
+        source: "cute-sudoku-pencil",
+        type: "saveShownDeductions",
+        puzzleId,
+        deductionIds: [...shownDeductionIds]
+    }, location.origin);
+}
+
+
+function loadShownDeductions(puzzleId) {
+    return new Promise(resolve => {
+        function handleMessage(event) {
+            if (
+                event.source !== window ||
+                event.origin !== location.origin ||
+                event.data?.source !== "cute-sudoku-pencil" ||
+                event.data?.type !== "shownDeductionsLoaded" ||
+                event.data?.puzzleId !== puzzleId
+            ) return;
+
+            window.removeEventListener("message", handleMessage);
+            resolve(event.data.deductionIds ?? []);
+        }
+
+        window.addEventListener("message", handleMessage);
+
+        window.postMessage({
+            source: "cute-sudoku-pencil",
+            type: "loadShownDeductions",
+            puzzleId
+        }, location.origin);
+    });
+}
+
+
 async function getHint() {
+    await shownDeductionsReady;
+
     const validCandidates = await getValidCandidatesForGrid();
     const manualCandidates = await getManualCandidates();
 
@@ -10,7 +88,15 @@ async function getHint() {
 
     const hint = buildHint(workingCandidates, manualCandidates);
 
-    recordShownDeduction(hint);
+    const wasRecorded = recordShownDeduction(hint);
+
+    if (wasRecorded) {
+        const puzzleId = await getActivePuzzleId();
+
+        if (puzzleId) {
+            saveShownDeductions(puzzleId);
+        }
+    }
 
     return hint;
 }
