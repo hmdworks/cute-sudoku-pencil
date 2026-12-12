@@ -46,7 +46,13 @@
         },
         {
             "matches": ["https://www.nytimes.com/puzzles/sudoku*"],
-            "js": ["scripts/content.js"],
+            "js": [
+                "content/storage.js",
+                "content/buttons.js",
+                "content/candidate-updates.js",
+                "content/hints/highlighting.js",
+                "content/sounds.js"  
+            ],
             "run_at": "document_idle",
             "world": "ISOLATED"
         }
