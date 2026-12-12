@@ -37,6 +37,11 @@ function buildWorkingCandidates(validCandidates, manualCandidates) {
             deduction.pointingCandidatesVisible !== true
         ) continue;
 
+        if (
+            ["claimingPair", "claimingTriple"].includes(deduction.technique) &&
+            deduction.claimingCandidatesVisible !== true
+        ) continue;
+
         if (deduction.visibleEliminations.status !== "none-visible") continue;
 
         applyEliminations(

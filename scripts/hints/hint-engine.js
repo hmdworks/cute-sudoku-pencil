@@ -20,6 +20,7 @@ function findDeductions(candidates) {
     for (const size of [2, 3, 4]) {
         if (size == 3) {
             deductions.push(...findPointingTuples(candidates));
+            deductions.push(...findClaiming(candidates));
         }
 
         deductions.push(...findNakedTuples(candidates, size));
@@ -87,6 +88,11 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             "pointingTriple"
         ].includes(deduction.technique);
 
+        const isClaimingDeduction = [
+            "claimingPair",
+            "claimingTriple"
+        ].includes(deduction.technique);
+
         if (!hasManualData) {
             return {
                 ...deduction,
@@ -95,6 +101,9 @@ function annotateManualCandidateState(deductions, manualCandidates) {
                 }),
                 ...(isPointingDeduction && {
                     pointingCandidatesVisible: null
+                }),
+                ...(isClaimingDeduction && {
+                    claimingCandidatesVisible: null
                 }),
                 visibleEliminations: {
                     items: [],
@@ -125,6 +134,16 @@ function annotateManualCandidateState(deductions, manualCandidates) {
                 )
             )
             : null;
+        
+        const claimingCandidatesVisible = isClaimingDeduction
+            ? deduction.cellIds.every(cellId =>
+                isManualCandidateOn(
+                    manualCandidates,
+                    cellId,
+                    deduction.digit
+                )
+            )
+            : null;
 
         const visibleEliminations = deduction.eliminations.filter(
             ({ cellId, digit }) =>
@@ -144,6 +163,9 @@ function annotateManualCandidateState(deductions, manualCandidates) {
             }),
             ...(isPointingDeduction && {
                 pointingCandidatesVisible
+            }),
+            ...(isClaimingDeduction && {
+                claimingCandidatesVisible
             }),
             visibleEliminations: {
                 items: visibleEliminations,

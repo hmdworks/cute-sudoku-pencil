@@ -9,7 +9,9 @@ const TECHNIQUE_CODES = {
     nakedQuad: "nQ",
     hiddenQuad: "hQ",
     pointingPair: "pP",
-    pointingTriple: "pT"
+    pointingTriple: "pT",
+    claimingPair: "cP",
+    claimingTriple: "cT"
 };
 
 

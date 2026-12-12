@@ -32,8 +32,18 @@ function getBoxCells(boxNumber) {
     return boxCells;
 }
 
+function getBoxNumber(cellId) {
+    const row = Math.floor(cellId / 9);
+    const col = cellId % 9;
 
-function getSudokuUnits(box = true, col = true, row = true) {
+    return Math.floor(row / 3) * 3 + Math.floor(col / 3);
+}
+
+function getSudokuUnits({
+    box = true,
+    col = true,
+    row = true
+} = {}) {
     const units = [];
 
     for (let i = 0; i < 9; i++) {
