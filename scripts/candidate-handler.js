@@ -1,4 +1,61 @@
 
+document.addEventListener("click", event => {
+    if (!event.target.matches("button.su-keyboard__undo")) return;
+
+    const store = getCachedNYTStore();
+
+    if (!store) return;
+
+    const state = store.getState();
+    const difficulty = state.game.activeKey;
+    const history = state.game.byKey[difficulty].history;
+    const lastEntry = history.at(-1);
+
+    if (!lastEntry?.groupId) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    store.dispatch(
+        undoCandidateOperation(lastEntry.groupId)
+    );
+
+}, true);
+
+
+function undoCandidateOperation(groupId) {
+    return (dispatch, getState) => {
+        const state = getState();
+        const difficulty = state.game.activeKey;
+        const history = state.game.byKey[difficulty].history;
+
+        const entries = [];
+
+        for (let i = history.length - 1; i >= 0; i--) {
+            const entry = history[i];
+
+            if (entry.groupId !== groupId) break;
+            if (entry.type !== "cell") break;
+
+            entries.push(entry);
+        }
+
+        if (entries.length === 0) return;
+
+        for (const entry of entries) {
+            dispatch({
+                type: "game/removeFromHistory"
+            });
+
+            dispatch({
+                type: "game/restoreCellState",
+                payload: entry
+            });
+        }
+    }
+}
+
+
 async function getValidCandidatesForGrid() {
     const grid = await getGrid();
 
@@ -31,9 +88,14 @@ async function findInvalidCandidates() {
     const manualCandidates = await getManualCandidates();
     const validCandidates = await getValidCandidatesForGrid();
 
+    if (!manualCandidates || typeof manualCandidates !== "object") {
+        return [];
+    }
+
     const invalidCandidates = [];
     
     for (const [cellId, candidates] of Object.entries(manualCandidates)) {
+        if (!candidates || typeof candidates !== "object") continue;
 
         const invalid = Object.entries(candidates)
         .filter(([digit, selected]) => {
@@ -185,6 +247,8 @@ async function updateCandidates(mode) {
 
     const updates = await getCandidateUpdates(mode);
 
+    const groupId = crypto.randomUUID();
+
     for (const update of updates) {
         const { cellId, candidates } = update;
 
@@ -235,6 +299,7 @@ async function updateCandidates(mode) {
 
         const snapshot = {
             type: "cell",
+            groupId,
             value: {
                 cell,
                 manualCandidates: oldManual,

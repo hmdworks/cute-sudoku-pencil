@@ -29,6 +29,12 @@ function findSudokuBoard() {
 
 let nytStore = null;
 
+
+function getCachedNYTStore() {
+    return nytStore;
+}
+
+
 async function getNYTStore() {
     if (nytStore) return nytStore;
 
