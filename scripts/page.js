@@ -113,6 +113,7 @@ window.addEventListener("message", async (event) => {
         source: "cute-sudoku-pencil",
         type: "hintsResult",
         hint,
+        explanation: hint ? getHintExplanation(hint) : null
     }, window.location.origin);
 });
 

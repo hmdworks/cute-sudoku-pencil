@@ -51,7 +51,9 @@
                 "content/storage.js",
                 "content/buttons.js",
                 "content/candidate-updates.js",
+                "content/helpers.js",
                 "content/hints/highlighting.js",
+                "content/hints/explanation.js",
                 "content/sounds.js"  
             ],
             "run_at": "document_idle",

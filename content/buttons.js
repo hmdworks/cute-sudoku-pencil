@@ -44,7 +44,7 @@ async function updateCandidateButtons() {
             {
                 id: 'cute-clear-hint-btn',
                 text: '🧼 Clear hint',
-                action: clearHintHighlight,
+                action: clearHighlightAndExplanation,
                 margin: '25px'
             }
         ];

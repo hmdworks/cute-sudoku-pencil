@@ -124,103 +124,100 @@ html[data-cute-sudoku-theme="mono"] :is(
     background-color: #d3d3d3 !important;
 }
 
-svg.su-candidate-button path.su-number,
-.su-candidate-button:hover path.su-number,
-.su-candidate-button:focus path.su-number,
-[class*="candidate"] path {
-fill: var(--csp-candidate) !important;
-}
-
-svg.su-candidate.csp-invalid-candidate path.su-number {
-    fill: var(--csp-invalid-candidate) !important;
-}
-
-[aria-selected="true"],
-.su-cell[aria-selected="true"],
-.su-cell.highlightedSameNumber {
-    background-color: var(--csp-selected) !important;
-}
-
-.su-cell.highlighted:not([aria-selected="true"]) {
-    background-color: var(--csp-highlighted) !important;
-}
-
-svg.su-keyboard__svg:not(.completed) path.su-number,
-svg.su-cell__value path.su-number {
-    fill: var(--csp-number) !important;
-}
-
-.su-keyboard__mode[aria-checked="true"] {
-    background-color: var(--csp-number) !important;
-}
-
-.su-cell.confirmed svg.su-cell__value.su-stretch path.su-number {
-    fill: var(--csp-confirmed) !important;
-}
-
-.su-cell.confirmed.selected svg.su-cell__value.su-stretch path.su-number,
-.su-cell.confirmed.highlightedSameNumber svg.su-cell__value.su-stretch path.su-number {
-    fill: var(--csp-confirmed-selected) !important;
-}
-
-#cute-candidate-btn,
-#cute-clear-candidate-btn, 
-#cute-check-candidate-btn,
-#cute-remove-candidate-btn,
-#cute-hint-btn,
-#cute-clear-hint-btn {
-    margin-top: 8px;
-    padding: 8px 16px;
-    background-color: var(--csp-button);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    font-family: inherit;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    display: block;
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 100ms ease, visibility 100ms ease;
-}
-
-#cute-candidate-btn:hover,
-#cute-clear-candidate-btn:hover, 
-#cute-check-candidate-btn:hover,
-#cute-remove-candidate-btn:hover,
-#cute-hint-btn:hover,
-#cute-clear-hint-btn:hover {
-    background-color: var(--csp-button-hover);
-}
-
-#cute-candidate-btn.csp-hidden,
-#cute-clear-candidate-btn.csp-hidden,
-#cute-check-candidate-btn.csp-hidden,
-#cute-remove-candidate-btn.csp-hidden,
-#cute-hint-btn.csp-hidden,
-#cute-clear-hint-btn.csp-hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
-
-._moment_mlx7l_10[style*="rgb(251, 155, 0)"] {
-    background: var(--csp-load-bg) !important;
-}
-
-._moment_mlx7l_10:not([style*="rgb(251, 155, 0)"]),
-.pz-content {
-    background: var(--csp-bg) !important;
-}
-
-.index-module_adInterstitial__s7MRP,
-.index-module_adInterstitialSkipButton__ibEpm {
-    background-color: var(--csp-load-bg) !important;
-}
-
+/* HINT STYLING */
 .su-cell[data-csp-hint-dim=true] {
     opacity: 0.6 !important;
     transition: opacity 100ms ease !important;
+}
+
+.su-app {
+    position: relative;
+}
+
+.su-board {
+    anchor-name: --sudoku-board;
+}
+
+#hintCard {
+    resize: both;
+    overflow: auto;
+    min-width: 80px;
+    min-height: 120px;
+    max-width: 80vw;
+    max-height: 80vh;
+
+    position: absolute;
+    position-anchor: --sudoku-board;
+    position-area: left;
+    position-try-fallbacks: none;
+
+    background-color: var(--csp-highlighted);
+    padding: 10px;
+    margin: 10px 40px;
+    border-radius: 5px;
+
+    width: 200px;
+    box-sizing: border-box;
+
+    opacity: 0.7;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    justify-self: end;
+    align-self: center;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+}
+
+.hint-content {
+    display: flow-root;
+}
+
+.hint-explanation {
+    margin: 10px;
+}
+
+#closeHintBtn,
+#continueHintBtn {
+    float: right;
+    align-self: flex-end;
+
+    display: grid;
+    place-items: center;
+
+    width: 30px;
+    height: 30px;
+    padding: 0;
+
+    border: none;
+    border-radius: 100px;
+
+    background-color: var(--csp-selected);
+    color: white;
+
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+html[data-cute-sudoku-theme="mono"] {
+    #closeHintBtn,
+    #continueHintBtn {
+        color: black;
+    }
+}
+
+.draggable {
+    cursor: grab;
+    touch-action: none;
+}
+
+.dragging {
+    cursor: grabbing;
+    user-select: none;
 }
