@@ -8,7 +8,7 @@ const themeGroups = document.querySelectorAll("[data-theme-group]");
 const themesByMode = {
     cute: ["pink", "green", "blue"],
     classic: ["coffee", "orange", "deep-blue"],
-    clean: ["seaglass", "mono"]
+    clean: ["seaglass", "mono", "original"]
 };
 
 const defaultThemes = {

@@ -89,6 +89,17 @@
     --accent-color: #3b3b3b;
 }
 
+:root[data-theme="original"] {
+    --popup-bg: #fbfafa;
+    --theme-btn-bg: #ffffff;
+    --theme-btn-selected-bg: #ffffff;
+    --theme-btn-border: #6e6e6e;
+    --border-color: #c3c3c3;
+    --text-color: rgb(40, 40, 40);
+    --muted-color: rgb(116, 116, 116);
+    --accent-color: #3b3b3b;
+}
+
 body {
     width: 400px;
     padding: 18px;
@@ -160,6 +171,7 @@ p {
 .deep-blue { background: #3068B2; }
 .seaglass { background: #81c0ba; }
 .mono { background: #ababab; }
+.original { background: #000000; }
 
 .mode-selector {
     display: flex;

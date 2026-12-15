@@ -9,11 +9,19 @@ function applyTheme(theme) {
         "orange",
         "deep-blue",
         "seaglass",
-        "mono"
+        "mono",
+        "original"
     ];
 
     if (!allowedThemes.includes(theme)) {
         theme = "pink";
+    }
+
+    if (theme === "original") {
+        document.documentElement.removeAttribute(
+            "data-cute-sudoku-theme"
+        );
+        return;
     }
 
     document.documentElement.dataset.cuteSudokuTheme = theme;
