@@ -6,6 +6,8 @@ window.addEventListener("message", (event) => {
 
     const hint = event.data?.hint;
 
+    setHintButtonState(Boolean(hint));
+
     if (!hint) return;
 
     if (hint.technique === "nakedSingle") {
@@ -62,4 +64,17 @@ function highlightHintUnit(cellIds) {
 function clearHintHighlight() {
     document.querySelectorAll("[data-csp-hint-dim]")
         .forEach(cell => cell.removeAttribute("data-csp-hint-dim"));
+}
+
+function setHintButtonState(active) {
+    const button = document.getElementById('cute-hint-btn');
+
+    if (!button) return;
+
+    button.classList.toggle('hint-active', active);
+
+    const label = active ? 'Clear hint' : 'Get hint';
+
+    button.setAttribute('aria-label', label);
+    button.title = label;
 }

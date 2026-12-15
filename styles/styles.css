@@ -316,6 +316,34 @@ html[data-cute-sudoku-theme="mono"] {
     }
 }
 
+.hint-icon {
+    width: 100px;
+    height: 100px;
+    display: block;
+    color: #777777;
+    transition: color 0.2s ease;
+}
+
+#cute-hint-btn.hint-active .bulb-interior {
+    fill: #ffe894;
+    transition: fill 0.2s ease;
+}
+
+#cute-hint-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+#cute-hint-btn:hover,
+#cute-hint-btn:active {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
 .draggable {
     cursor: grab;
     touch-action: none;

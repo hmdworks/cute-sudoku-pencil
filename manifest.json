@@ -63,9 +63,8 @@
 
     "web_accessible_resources": [
     {
-        "resources": ["sounds/yay.mp3"],
+        "resources": ["sounds/yay.mp3", "images/lightbulb.svg"],
         "matches": ["https://www.nytimes.com/*"]
     }
     ]
 }
-

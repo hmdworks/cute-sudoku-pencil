@@ -92,6 +92,7 @@ function displayExplanation(explanation) {
 
 function clearHighlightAndExplanation() {
     clearHintHighlight();
+    setHintButtonState(false);
     
     let hintCard = document.getElementById("hintCard");
     if (hintCard) {

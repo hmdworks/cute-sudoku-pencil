@@ -7,7 +7,6 @@ async function updateCandidateButtons() {
     let removeBtn = document.getElementById('cute-remove-candidate-btn');
     let clearBtn = document.getElementById('cute-clear-candidate-btn');
     let hintBtn = document.getElementById('cute-hint-btn');
-    let clearHintbtn = document.getElementById('cute-clear-hint-btn');
 
     if (!btn) {
         const buttons = [
@@ -37,14 +36,16 @@ async function updateCandidateButtons() {
             },
             {
                 id: 'cute-hint-btn',
-                text: '💭 Get hint',
-                action: requestHints,
-                margin: '25px'
-            },
-            {
-                id: 'cute-clear-hint-btn',
-                text: '🧼 Clear hint',
-                action: clearHighlightAndExplanation,
+                text: '',
+                action: () => {
+                    const button = document.getElementById('cute-hint-btn');
+
+                    if (button.classList.contains('hint-active')) {
+                        clearHighlightAndExplanation();
+                    } else {
+                        requestHints();
+                    }
+                },
                 margin: '25px'
             }
         ];
@@ -71,10 +72,43 @@ async function updateCandidateButtons() {
             (board || document.body).append(...elements);
         }
 
-        [btn, checkBtn, removeBtn, clearBtn, hintBtn, clearHintbtn] = elements;
+        [btn, checkBtn, removeBtn, clearBtn, hintBtn] = elements;
+
+        hintBtn.setAttribute('aria-label', 'Get hint');
+        hintBtn.title = 'Get hint';
+
+        if (hintBtn && !hintBtn.querySelector('.hint-icon')) {
+            addHintIcon(hintBtn).catch(error => {
+                console.error('[CSP HINT] Failed to load hint icon:', error);
+            });
+        }
     }
 
-    [btn, checkBtn, removeBtn, clearBtn, hintBtn, clearHintbtn].forEach(button => {
+    [btn, checkBtn, removeBtn, clearBtn, hintBtn].forEach(button => {
         button.classList.toggle('csp-hidden', currentPuzzleSolved);
     });
+}
+
+async function addHintIcon(button) {
+    const response = await fetch(
+        chrome.runtime.getURL('images/lightbulb.svg')
+    );
+
+    if (!response.ok) {
+        throw new Error('Could not load lightbulb.svg');
+    }
+
+    const svgText = await response.text();
+    const svgDocument = new DOMParser().parseFromString(
+        svgText,
+        'image/svg+xml'
+    );
+
+    const svg = document.importNode(
+        svgDocument.documentElement,
+        true
+    );
+
+    svg.classList.add('hint-icon');
+    button.replaceChildren(svg);
 }
