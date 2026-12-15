@@ -353,3 +353,85 @@ html[data-cute-sudoku-theme="mono"] {
     cursor: grabbing;
     user-select: none;
 }
+
+.cute-candidate-tools {
+    position: relative;
+    display: inline-block;
+    margin-top: 25px;
+}
+
+.cute-candidate-tools summary::-webkit-details-marker {
+    display: none;
+}
+
+#cute-candidate-tools .cute-pencil-icon {
+    width: 100px !important;
+    height: 100px !important;
+    max-width: none;
+    display: block;
+    image-rendering: pixelated;
+    -webkit-user-drag: none;
+}
+
+.cute-candidate-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10000;
+    min-width: 200px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: transparent;
+    border-radius: 8px;
+}
+
+.cute-candidate-action {
+    width: 100%;
+    margin: 0 !important;
+    text-align: left;
+}
+
+.cute-candidate-tools > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.cute-candidate-tools > summary::after {
+    content: "";
+    position: absolute;
+    top: 50px;
+    right: 4px;
+
+    width: 8px;
+    height: 8px;
+
+    border-right: 2px solid #777777;
+    border-bottom: 2px solid #777777;
+
+    transform: rotate(45deg);
+    transition: transform 0.1s ease;
+}
+
+.cute-candidate-tools[open] > summary::after {
+    transform: rotate(225deg);
+}
+
+#cute-tool-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: fit-content;
+    margin-top: 25px;
+}
+
+.cute-candidate-tools,
+#cute-hint-btn {
+    margin: 0 !important;
+}

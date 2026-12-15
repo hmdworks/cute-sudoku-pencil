@@ -2,92 +2,95 @@
 async function updateCandidateButtons() {
     if (currentPuzzleSolved === null) return;
 
-    let btn = document.getElementById('cute-candidate-btn');
-    let checkBtn = document.getElementById('cute-check-candidate-btn');
-    let removeBtn = document.getElementById('cute-remove-candidate-btn');
-    let clearBtn = document.getElementById('cute-clear-candidate-btn');
-    let hintBtn = document.getElementById('cute-hint-btn');
+    const parent =
+        [...document.querySelectorAll('label')]
+            .find(label => label.textContent.includes('Auto Candidate Mode'))
+            ?.parentElement ||
+        document.querySelector('[role="gridcell"]')?.parentElement ||
+        document.body;
 
-    if (!btn) {
-        const buttons = [
-            {
-                id: 'cute-candidate-btn',
-                text: '✨ Generate and fill candidates',
-                action: generateCandidates,
-                margin: '25px'
-            },
-            {
-                id: 'cute-check-candidate-btn',
-                text: '❌ Check invalid candidates',
-                action: checkInvalidCandidates,
-                margin: '12px'
-            },
-            {
-                id: 'cute-remove-candidate-btn',
-                text: '🧹 Remove invalid candidates',
-                action: removeInvalidCandidates,
-                margin: '12px'
-            },
-            {
-                id: 'cute-clear-candidate-btn',
-                text: '🫧 Clear all candidates',
-                action: clearAllCandidates,
-                margin: '12px'
-            },
-            {
-                id: 'cute-hint-btn',
-                text: '',
-                action: () => {
-                    const button = document.getElementById('cute-hint-btn');
+    let toolGroup = document.getElementById('cute-tool-group');
 
-                    if (button.classList.contains('hint-active')) {
-                        clearHighlightAndExplanation();
-                    } else {
-                        requestHints();
-                    }
-                },
-                margin: '25px'
-            }
-        ];
+    if (!toolGroup) {
+        toolGroup = document.createElement('div');
+        toolGroup.id = 'cute-tool-group';
+        toolGroup.className = 'cute-tool-group';
 
-        const elements = buttons.map(({ id, text, action, margin }) => {
+        parent.append(toolGroup);
+    }
+
+    let candidateTools = document.getElementById('cute-candidate-tools');
+
+    if (!candidateTools) {
+        candidateTools = document.createElement('details');
+        candidateTools.id = 'cute-candidate-tools';
+        candidateTools.className = 'cute-candidate-tools';
+
+        const summary = document.createElement('summary');
+        summary.title = 'Candidate tools';
+
+        const icon = document.createElement('img');
+        icon.src = chrome.runtime.getURL('images/pencil.svg');
+        icon.alt = '';
+        icon.className = 'cute-pencil-icon';
+
+        summary.append(icon);
+
+        const menu = document.createElement('div');
+        menu.className = 'cute-candidate-menu';
+
+        [
+            ['cute-candidate-btn', '✨ Generate and fill candidates', generateCandidates],
+            ['cute-check-candidate-btn', '❌ Check invalid candidates', checkInvalidCandidates],
+            ['cute-remove-candidate-btn', '🧹 Remove invalid candidates', removeInvalidCandidates],
+            ['cute-clear-candidate-btn', '🫧 Clear all candidates', clearAllCandidates]
+        ].forEach(([id, text, action]) => {
             const button = document.createElement('button');
 
             button.id = id;
             button.textContent = text;
-            button.style.marginTop = margin;
-            button.style.marginLeft = '0px';
-            button.onclick = action;
+            button.className = 'cute-candidate-action';
+            button.onclick = () => {
+                action();
+            };
 
-            return button;
+            menu.append(button);
         });
 
-        const autoCandidateCheckbox = [...document.querySelectorAll('label')]
-            .find(el => el.textContent.includes('Auto Candidate Mode'));
-
-        if (autoCandidateCheckbox?.parentElement) {
-            autoCandidateCheckbox.parentElement.append(...elements);
-        } else {
-            const board = document.querySelector('[role="gridcell"]')?.parentElement;
-            (board || document.body).append(...elements);
-        }
-
-        [btn, checkBtn, removeBtn, clearBtn, hintBtn] = elements;
-
-        hintBtn.setAttribute('aria-label', 'Get hint');
-        hintBtn.title = 'Get hint';
-
-        if (hintBtn && !hintBtn.querySelector('.hint-icon')) {
-            addHintIcon(hintBtn).catch(error => {
-                console.error('[CSP HINT] Failed to load hint icon:', error);
-            });
-        }
+        candidateTools.append(summary, menu);
+        toolGroup.append(candidateTools);
+        makeDraggable(candidateTools, { allowButton: true, allowResize: false });
     }
 
-    [btn, checkBtn, removeBtn, clearBtn, hintBtn].forEach(button => {
-        button.classList.toggle('csp-hidden', currentPuzzleSolved);
-    });
+    let hintBtn = document.getElementById('cute-hint-btn');
+
+    if (!hintBtn) {
+        hintBtn = document.createElement('button');
+        hintBtn.id = 'cute-hint-btn';
+        hintBtn.style.marginTop = '25px';
+        hintBtn.onclick = () => {
+            if (hintBtn.classList.contains('hint-active')) {
+                clearHighlightAndExplanation();
+            } else {
+                requestHints();
+            }
+        };
+
+        toolGroup.append(hintBtn);
+        makeDraggable(hintBtn, { allowButton: true, allowResize: false });
+    }
+
+    hintBtn.title = 'Get hint';
+    hintBtn.setAttribute('aria-label', 'Get hint');
+
+    if (!hintBtn.querySelector('.hint-icon')) {
+        addHintIcon(hintBtn).catch(console.error);
+    }
+
+    candidateTools.classList.toggle('cute-hidden', currentPuzzleSolved);
+    hintBtn.classList.toggle('cute-hidden', currentPuzzleSolved);
 }
+
 
 async function addHintIcon(button) {
     const response = await fetch(
